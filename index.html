@@ -2240,6 +2240,13 @@
         </div>
 
         <div id="tab-wa" class="settings-tab card hidden">
+          <div class="mb-4" style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px 14px; border-radius:8px; color:#1E40AF; font-size:12px; line-height:1.6;">
+            <strong>Panduan Singkat Fonnte:</strong><br/>
+            1. Endpoint API URL wajib diisi: <code>https://api.fonnte.com/send</code><br/>
+            2. API Token wajib diambil dari menu <strong>Device &rarr; Token</strong> di dashboard Fonnte (bukan <em>Account Token</em>).<br/>
+            3. Pastikan status perangkat WA di Fonnte berwarna hijau (<strong>Connected</strong>) dan nomor WA orang tua di menu Data Siswa aktif.
+          </div>
+
           <form id="form-settings-wa" onsubmit="saveWaSettings(event)">
             <div class="flex items-center justify-between mb-4" style="background:#F8FAFC; padding:12px 14px; border-radius:8px;">
               <div>
@@ -2265,7 +2272,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">API Token / Authorization Key</label>
-                <input type="password" id="wa-api-token" class="form-control" placeholder="Masukkan token API WA Gateway" />
+                <input type="password" id="wa-api-token" class="form-control" placeholder="Masukkan Device Token WA Gateway" />
               </div>
             </div>
 
@@ -2307,7 +2314,7 @@
             </div>
 
             <div class="flex justify-between items-center flex-wrap gap-3 mt-3">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <input type="text" id="wa-test-phone" class="form-control" style="width:200px;" placeholder="No. WA Uji (628...)" />
                 <button type="button" class="btn btn-outline" onclick="sendTestWhatsApp()">
                   <i data-lucide="send" style="width:14px;"></i> Uji Kirim WA
@@ -2317,6 +2324,7 @@
                 <i data-lucide="save" style="width:15px;"></i> Simpan Konfigurasi WA
               </button>
             </div>
+            <div id="wa-diagnostic-box" class="hidden mt-3" style="padding:12px 14px; border-radius:8px; font-size:12.5px; word-break:break-word; line-height:1.5;"></div>
           </form>
         </div>
 
@@ -2715,7 +2723,7 @@
       toast.className = `toast ${type}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 4500);
+      setTimeout(() => toast.remove(), 5500);
     }
 
     function showCustomConfirm(title, message, onConfirm, isDanger = false) {
@@ -2995,11 +3003,13 @@
         state.schoolSettings = { ...state.schoolSettings, ...schSnap.data() };
       }
 
-      if (state.userProfile?.role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL) {
+      try {
         const waSnap = await getDoc(doc(db, "pengaturan", "wa_gateway"));
         if (waSnap.exists()) {
           state.waSettings = { ...state.waSettings, ...waSnap.data() };
         }
+      } catch (e) {
+        console.warn("Tidak dapat memuat pengaturan WA:", e.message);
       }
       syncSettingsUI();
     }
@@ -3057,10 +3067,12 @@
 
     async function triggerWhatsAppSend({ siswa, tipePesan, tanggal, jam, status, keterangan }) {
       const phone = normalizePhone(siswa.no_wa_ortu);
-      if (!phone) return { ok: false, detail: "Nomor WA orang tua kosong" };
+      if (!phone || phone.length < 9) {
+        return { ok: false, detail: `Nomor WA orang tua "${siswa.nama}" kosong atau tidak valid (${siswa.no_wa_ortu || "-"}).` };
+      }
 
       if (!state.waSettings.aktif) {
-        return { ok: false, detail: "WA Gateway masih nonaktif di Pengaturan" };
+        return { ok: false, detail: "WA Gateway masih nonaktif di Pengaturan." };
       }
 
       let tpl = state.waSettings.template_masuk;
@@ -3098,38 +3110,116 @@
     }
 
     async function executeGatewayRequest(targetPhone, message) {
+      const provider = state.waSettings.provider || "fonnte";
+      let apiUrl = String(state.waSettings.api_url || "").trim();
+      const apiToken = String(state.waSettings.api_token || "").trim();
+
+      if (provider === "fonnte" && (!apiUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(apiUrl))) {
+        apiUrl = "https://api.fonnte.com/send";
+      }
+
+      if (!apiUrl || !apiToken) {
+        return { ok: false, detail: "Endpoint API URL atau API Token masih kosong." };
+      }
+
       try {
         const res = await fetch("/api/send-wa", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            provider: state.waSettings.provider,
-            apiUrl: state.waSettings.api_url,
-            apiToken: state.waSettings.api_token,
+            provider,
+            apiUrl,
+            apiToken,
             target: targetPhone,
             message
           })
         });
 
-        const data = await res.json();
+        const rawRes = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawRes);
+        } catch {
+          data = null;
+        }
+
+        if (data && typeof data === "object") {
+          const gw = data.data || {};
+          const rawGwText = typeof gw === "object" ? JSON.stringify(gw) : String(gw || "");
+          const extractedDetail =
+            (data.message && data.message !== "Gagal dari gateway" ? data.message : "") ||
+            gw.reason ||
+            gw.message ||
+            gw.error ||
+            (Array.isArray(gw) && gw[0]?.to?.error ? gw[0].to.error : "") ||
+            (typeof gw.detail === "string" ? gw.detail.replace(/<[^>]*>/g, " ").trim().slice(0, 160) : "") ||
+            (rawGwText && rawGwText !== "{}" ? rawGwText.slice(0, 160) : "") ||
+            `HTTP ${res.status} (Cek URL, Device Token & Status Connected di WA Gateway)`;
+
+          return {
+            ok: Boolean(res.ok && data.success),
+            detail: extractedDetail,
+            raw: data
+          };
+        }
+
+        if (res.status === 404 && provider === "fonnte") {
+          return await sendDirectFonnteFallback(apiUrl, apiToken, targetPhone, message);
+        }
+
         return {
-          ok: Boolean(res.ok && data.success),
-          detail: data.message || JSON.stringify(data)
+          ok: false,
+          detail: `Server /api/send-wa merespons HTTP ${res.status}: ${rawRes.replace(/<[^>]*>/g, " ").trim().slice(0, 140)}`
         };
       } catch (err) {
+        if (provider === "fonnte") {
+          return await sendDirectFonnteFallback(apiUrl, apiToken, targetPhone, message);
+        }
         return { ok: false, detail: err.message };
+      }
+    }
+
+    async function sendDirectFonnteFallback(apiUrl, apiToken, targetPhone, message) {
+      try {
+        const formData = new URLSearchParams();
+        formData.append("target", targetPhone);
+        formData.append("message", message);
+        formData.append("countryCode", "62");
+
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          mode: "cors",
+          headers: { Authorization: apiToken },
+          body: formData
+        });
+        const parsed = await res.json();
+        const ok = Boolean(res.ok && parsed.status !== false && parsed.status !== "false");
+        return {
+          ok,
+          detail: parsed.reason || parsed.message || JSON.stringify(parsed),
+          raw: parsed
+        };
+      } catch (e) {
+        return { ok: false, detail: "Koneksi langsung ke Fonnte gagal: " + e.message };
       }
     }
 
     window.sendTestWhatsApp = async () => {
       const phone = normalizePhone(document.getElementById("wa-test-phone").value);
-      if (!phone) {
-        showToast("Masukkan nomor WhatsApp tujuan pengujian.", "warning");
+      const diagBox = document.getElementById("wa-diagnostic-box");
+      if (!phone || phone.length < 9) {
+        showToast("Masukkan nomor WhatsApp tujuan pengujian yang valid (contoh: 6281234567890).", "warning");
         return;
       }
       state.waSettings.provider = document.getElementById("wa-provider").value;
       state.waSettings.api_url = document.getElementById("wa-api-url").value.trim();
       state.waSettings.api_token = document.getElementById("wa-api-token").value.trim();
+
+      diagBox.classList.remove("hidden");
+      diagBox.style.background = "#EFF6FF";
+      diagBox.style.border = "1px solid #BFDBFE";
+      diagBox.style.color = "#1E40AF";
+      diagBox.innerHTML = `<strong>Mengirim pesan uji ke ${escapeHtml(phone)}...</strong>`;
 
       showToast("Mengirim pesan uji WhatsApp...", "warning");
       const res = await executeGatewayRequest(
@@ -3137,8 +3227,16 @@
         `Uji koneksi WA Gateway dari ${state.schoolSettings.nama_sekolah} berhasil pada ${getCurrentTimeStr()} WIB.`
       );
       if (res.ok) {
+        diagBox.style.background = "#ECFDF5";
+        diagBox.style.border = "1px solid #6EE7B7";
+        diagBox.style.color = "#065F46";
+        diagBox.innerHTML = `<strong>Berhasil Terkirim!</strong><br>Respon Gateway: <code>${escapeHtml(res.detail)}</code>`;
         showToast("Pesan WA uji berhasil terkirim!", "success");
       } else {
+        diagBox.style.background = "#FFF1F2";
+        diagBox.style.border = "1px solid #FECDD3";
+        diagBox.style.color = "#9F1239";
+        diagBox.innerHTML = `<strong>Gagal Mengirim WA</strong><br>Respon Gateway: <code>${escapeHtml(res.detail)}</code><br><span class="text-xs">Pastikan URL endpoint adalah <code>https://api.fonnte.com/send</code>, gunakan <strong>Device Token</strong> (bukan Account Token), dan pastikan status Device di dashboard WA Gateway berwarna hijau (Connected).</span>`;
         showToast("Gagal mengirim WA uji: " + res.detail, "error");
       }
     };
@@ -3590,6 +3688,7 @@
         const ketStr = isLate ? `Terlambat ${diffLate} menit` : "Tepat waktu";
 
         let waStatus = "nonaktif";
+        let waDetailMsg = "";
         const shouldSendWa = isLate ? state.waSettings.kirim_saat_terlambat : state.waSettings.kirim_saat_masuk;
         if (state.waSettings.aktif && shouldSendWa) {
           const waRes = await triggerWhatsAppSend({
@@ -3601,6 +3700,7 @@
             keterangan: ketStr
           });
           waStatus = waRes.ok ? "terkirim" : "gagal";
+          waDetailMsg = waRes.ok ? "" : ` (${waRes.detail})`;
         }
 
         await setDoc(absRef, {
@@ -3627,7 +3727,7 @@
         resBadge.className = `badge ${isLate ? "badge-warning" : "badge-success"}`;
         resBadge.textContent = statusStr;
         resMeta.textContent = `NIS: ${siswa.nis} | Kelas: ${siswa.kelas} | Jam Masuk: ${timeNow} (${ketStr})`;
-        resWa.textContent = `Status WA Orang Tua (${siswa.no_wa_ortu}): ${waStatus.toUpperCase()}`;
+        resWa.textContent = `Status WA Orang Tua (${siswa.no_wa_ortu || "-"}): ${waStatus.toUpperCase()}${waDetailMsg}`;
       } else {
         if (!existingData || !existingData.jam_masuk) {
           playBeep("error");
@@ -3652,6 +3752,7 @@
         }
 
         let waPulangStatus = "nonaktif";
+        let waPulangDetail = "";
         if (state.waSettings.aktif && state.waSettings.kirim_saat_pulang) {
           const waRes = await triggerWhatsAppSend({
             siswa,
@@ -3662,6 +3763,7 @@
             keterangan: "Absen pulang sekolah"
           });
           waPulangStatus = waRes.ok ? "terkirim" : "gagal";
+          waPulangDetail = waRes.ok ? "" : ` (${waRes.detail})`;
         }
 
         await updateDoc(absRef, {
@@ -3677,7 +3779,7 @@
         resBadge.className = "badge badge-info";
         resBadge.textContent = "Absen Pulang Berhasil";
         resMeta.textContent = `NIS: ${siswa.nis} | Kelas: ${siswa.kelas} | Jam Pulang: ${timeNow}`;
-        resWa.textContent = `Status WA Pulang: ${waPulangStatus.toUpperCase()}`;
+        resWa.textContent = `Status WA Pulang: ${waPulangStatus.toUpperCase()}${waPulangDetail}`;
       }
 
       if (state.selectedDate === today) {
@@ -4373,10 +4475,17 @@
     window.saveWaSettings = async (e) => {
       e.preventDefault();
       try {
+        const provider = document.getElementById("wa-provider").value;
+        let apiUrl = document.getElementById("wa-api-url").value.trim();
+        if (provider === "fonnte" && (!apiUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(apiUrl))) {
+          apiUrl = "https://api.fonnte.com/send";
+          document.getElementById("wa-api-url").value = apiUrl;
+        }
+
         const payload = {
           aktif: document.getElementById("wa-aktif").checked,
-          provider: document.getElementById("wa-provider").value,
-          api_url: document.getElementById("wa-api-url").value.trim(),
+          provider,
+          api_url: apiUrl,
           api_token: document.getElementById("wa-api-token").value.trim(),
           kirim_saat_masuk: document.getElementById("wa-send-masuk").checked,
           kirim_saat_terlambat: document.getElementById("wa-send-terlambat").checked,
