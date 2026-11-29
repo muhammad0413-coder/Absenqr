@@ -1,6 +1,7 @@
+// Lokasi file: api/send-wa.js
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ success: false, message: "Method Not Allowed" });
+    return res.status(405).json({ success: false, message: "Method not allowed" });
   }
 
   const { provider, apiUrl, apiToken, target, message } = req.body || {};
@@ -8,7 +9,7 @@ export default async function handler(req, res) {
   if (!apiUrl || !apiToken || !target || !message) {
     return res.status(400).json({
       success: false,
-      message: "Parameter apiUrl, apiToken, target, atau message belum lengkap."
+      message: "Konfigurasi API URL, Token, nomor tujuan, atau pesan belum lengkap."
     });
   }
 
@@ -19,14 +20,14 @@ export default async function handler(req, res) {
       const formData = new URLSearchParams();
       formData.append("target", target);
       formData.append("message", message);
+      formData.append("countryCode", "62");
 
       response = await fetch(apiUrl, {
         method: "POST",
         headers: {
-          Authorization: apiToken,
-          "Content-Type": "application/x-www-form-urlencoded"
+          Authorization: apiToken
         },
-        body: formData.toString()
+        body: formData
       });
     } else if (provider === "wablas") {
       response = await fetch(apiUrl, {
@@ -40,26 +41,21 @@ export default async function handler(req, res) {
           message: message
         })
       });
-    } else if (provider === "ultramsg") {
-      const params = new URLSearchParams();
-      params.append("token", apiToken);
-      params.append("to", target);
-      params.append("body", message);
-
-      response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params.toString()
-      });
     } else {
-      // Custom REST API Gateway
+      // Ultramsg atau Custom HTTP REST API
       response = await fetch(apiUrl, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiToken}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ target, phone: target, message })
+        body: JSON.stringify({
+          token: apiToken,
+          to: target,
+          target: target,
+          body: message,
+          message: message
+        })
       });
     }
 
@@ -68,19 +64,19 @@ export default async function handler(req, res) {
     try {
       parsed = JSON.parse(rawText);
     } catch {
-      parsed = { raw: rawText };
+      parsed = { detail: rawText };
     }
 
-    const isOk = response.ok && parsed.status !== false;
-    return res.status(isOk ? 200 : 502).json({
-      success: isOk,
-      message: parsed.reason || parsed.message || (isOk ? "Terkirim" : "Gateway menolak permintaan"),
+    const isSuccess = response.ok && parsed.status !== false;
+    return res.status(isSuccess ? 200 : 400).json({
+      success: isSuccess,
+      message: parsed.reason || parsed.message || (isSuccess ? "Terkirim" : "Gagal dari gateway"),
       data: parsed
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Gagal menghubungi server WA Gateway: " + error.message
+      message: "Kesalahan server gateway: " + error.message
     });
   }
 }
