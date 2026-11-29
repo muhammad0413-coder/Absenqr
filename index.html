@@ -18,11 +18,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <!-- =====================================================================
-       2. CSS STYLES & DESIGN TOKENS (REPLIKASI DESAIN REFERENSI)
+       2. CSS STYLES & DESIGN TOKENS
        ===================================================================== -->
   <style>
     :root {
-      /* Surface & Layout Palette */
       --bg-header: #081026;
       --bg-sidebar: #0B1736;
       --bg-sidebar-hover: #13234D;
@@ -31,7 +30,6 @@
       --bg-card: #FFFFFF;
       --bg-table-head: #F8FAFC;
 
-      /* Brand & Accents */
       --primary-blue: #1D63DC;
       --primary-blue-hover: #1651B8;
       --gold-accent: #F59E0B;
@@ -41,7 +39,6 @@
       --text-light: #F8FAFC;
       --border-color: #E2E8F0;
 
-      /* 6 KPI Card Gradients */
       --grad-kpi-1: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
       --grad-kpi-2: linear-gradient(135deg, #10B981 0%, #059669 100%);
       --grad-kpi-3: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
@@ -49,14 +46,12 @@
       --grad-kpi-5: linear-gradient(135deg, #EC4899 0%, #BE185D 100%);
       --grad-kpi-6: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%);
 
-      /* Alert & Status */
       --alert-pink-bg: #FFF1F2;
       --alert-pink-border: #FECDD3;
       --alert-red: #E11D48;
       --success-green: #10B981;
       --warning-amber: #F59E0B;
 
-      /* Metrics */
       --header-height: 60px;
       --sidebar-width: 240px;
       --radius-card: 12px;
@@ -81,11 +76,11 @@
       overflow-x: hidden;
     }
 
-    /* Utility Classes */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .items-center { align-items: center; }
     .justify-between { justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
     .gap-2 { gap: 8px; }
     .gap-3 { gap: 12px; }
     .gap-4 { gap: 16px; }
@@ -97,15 +92,15 @@
     .text-muted { color: var(--text-muted); }
     .text-xs { font-size: 11.5px; }
     .text-sm { font-size: 13px; }
+    .mt-1 { margin-top: 4px; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
     .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
     .mb-3 { margin-bottom: 12px; }
     .mb-4 { margin-bottom: 16px; }
 
-    /* =====================================================================
-       AUTH / LOGIN SCREEN
-       ===================================================================== */
+    /* AUTH / LOGIN SCREEN */
     .auth-wrapper {
       min-height: 100vh;
       background: radial-gradient(circle at top right, #132659 0%, #081026 65%);
@@ -152,25 +147,12 @@
       border-radius: 8px;
       font-size: 12px;
       margin-bottom: 18px;
-      background: #F8FAFC;
-      border: 1px solid var(--border-color);
-    }
-
-    .firebase-status-pill.unconfigured {
-      background: #FFFBEB;
-      border-color: #FDE68A;
-      color: #92400E;
-    }
-
-    .firebase-status-pill.configured {
       background: #ECFDF5;
-      border-color: #A7F3D0;
+      border: 1px solid #A7F3D0;
       color: #065F46;
     }
 
-    /* =====================================================================
-       TOP HEADER BAR (60px)
-       ===================================================================== */
+    /* TOP HEADER BAR */
     .topbar {
       position: fixed;
       top: 0;
@@ -374,9 +356,7 @@
       text-transform: capitalize;
     }
 
-    /* =====================================================================
-       LEFT NAVIGATION SIDEBAR (240px)
-       ===================================================================== */
+    /* LEFT SIDEBAR */
     .sidebar {
       position: fixed;
       top: var(--header-height);
@@ -390,7 +370,7 @@
       justify-content: space-between;
       padding: 14px 10px;
       z-index: 950;
-      transition: transform 0.25s ease, width 0.25s ease;
+      transition: transform 0.25s ease;
       overflow-y: auto;
     }
 
@@ -436,7 +416,6 @@
       box-shadow: 0 4px 12px rgba(29, 99, 220, 0.35);
     }
 
-    /* Bottom Sidebar Status Card (Replikasi Kartu Live Gold Rate Referensi) */
     .sidebar-status-card {
       background-color: var(--bg-sidebar-card);
       border-radius: 10px;
@@ -485,9 +464,7 @@
       text-align: center;
     }
 
-    /* =====================================================================
-       MAIN WORKSPACE CONTAINER
-       ===================================================================== */
+    /* MAIN WORKSPACE */
     .main-content {
       margin-top: var(--header-height);
       margin-left: var(--sidebar-width);
@@ -504,9 +481,7 @@
       margin-left: 0;
     }
 
-    /* =====================================================================
-       6 KPI GRADIENT CARDS + SPARKLINE (BARIS 1 DASHBOARD)
-       ===================================================================== */
+    /* 6 KPI GRADIENT CARDS */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -588,9 +563,7 @@
       display: block;
     }
 
-    /* =====================================================================
-       DASHBOARD GRID ROWS & CARDS
-       ===================================================================== */
+    /* DASHBOARD GRID */
     .dash-row-2 {
       display: grid;
       grid-template-columns: 1.35fr 1fr 1fr;
@@ -678,7 +651,6 @@
       width: 100%;
     }
 
-    /* Summary Lists (Collection Summary / Stock Summary Style) */
     .summary-list {
       display: flex;
       flex-direction: column;
@@ -721,7 +693,7 @@
       font-weight: 700;
     }
 
-    /* Tables */
+    /* TABLES */
     .table-responsive {
       width: 100%;
       overflow-x: auto;
@@ -761,7 +733,7 @@
       font-size: 12px;
     }
 
-    /* Badges */
+    /* BADGES */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -779,7 +751,7 @@
     .badge-info    { background: #DBEAFE; color: #1D4ED8; }
     .badge-neutral { background: #F1F5F9; color: #475569; }
 
-    /* Buttons & Forms */
+    /* BUTTONS & FORMS */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -895,7 +867,6 @@
       gap: 14px;
     }
 
-    /* Page Header */
     .page-header {
       display: flex;
       align-items: center;
@@ -916,9 +887,7 @@
       color: var(--text-muted);
     }
 
-    /* =====================================================================
-       SCAN ABSEN MODULE STYLES
-       ===================================================================== */
+    /* SCAN ABSEN MODULE */
     .scan-layout {
       display: grid;
       grid-template-columns: 420px 1fr;
@@ -1009,15 +978,7 @@
       overflow: hidden;
     }
 
-    .scan-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* =====================================================================
-       CETAK KARTU QR STYLES
-       ===================================================================== */
+    /* CETAK KARTU QR */
     .cards-preview-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -1084,9 +1045,7 @@
       justify-content: space-between;
     }
 
-    /* =====================================================================
-       MODALS, TABS, EMPTY STATES & TOAST
-       ===================================================================== */
+    /* MODALS, TABS, EMPTY STATES & TOAST */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1167,13 +1126,6 @@
       color: var(--text-muted);
     }
 
-    .empty-state svg {
-      width: 40px;
-      height: 40px;
-      color: #94A3B8;
-      margin-bottom: 10px;
-    }
-
     .var-chip {
       display: inline-block;
       background: #EFF6FF;
@@ -1183,12 +1135,7 @@
       padding: 2px 8px;
       font-size: 11px;
       font-family: monospace;
-      cursor: pointer;
       margin: 2px;
-    }
-
-    .var-chip:hover {
-      background: #DBEAFE;
     }
 
     .toast-container {
@@ -1226,84 +1173,34 @@
       to   { transform: translateX(0); opacity: 1; }
     }
 
-    /* =====================================================================
-       RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
-       ===================================================================== */
+    /* RESPONSIVE */
     @media (max-width: 1280px) {
-      .kpi-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .dash-row-2,
-      .dash-row-3,
-      .dash-row-4 {
-        grid-template-columns: 1fr;
-      }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .dash-row-2, .dash-row-3, .dash-row-4 { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 960px) {
-      .scan-layout {
-        grid-template-columns: 1fr;
-      }
-      .topbar-search {
-        display: none;
-      }
+      .scan-layout { grid-template-columns: 1fr; }
+      .topbar-search { display: none; }
     }
 
     @media (max-width: 768px) {
-      .sidebar {
-        transform: translateX(-100%);
-      }
-      body.mobile-sidebar-open .sidebar {
-        transform: translateX(0);
-      }
-      .main-content {
-        margin-left: 0;
-        padding: 14px;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .form-grid-2,
-      .form-grid-3 {
-        grid-template-columns: 1fr;
-      }
-      .user-meta {
-        display: none;
-      }
-      .topbar-title-group span {
-        display: none;
-      }
+      .sidebar { transform: translateX(-100%); }
+      body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .user-meta { display: none; }
+      .topbar-title-group span { display: none; }
     }
 
-    /* =====================================================================
-       PRINT STYLES (CETAK KARTU & CETAK LAPORAN REKAP)
-       ===================================================================== */
     @media print {
-      body {
-        background: #FFFFFF !important;
-      }
-      .topbar,
-      .sidebar,
-      .no-print,
-      .toast-container {
-        display: none !important;
-      }
-      .main-content {
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .card {
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-      }
-      .cards-preview-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 12px !important;
-      }
-      .print-only-header {
-        display: block !important;
-      }
+      body { background: #FFFFFF !important; }
+      .topbar, .sidebar, .no-print, .toast-container { display: none !important; }
+      .main-content { margin: 0 !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .cards-preview-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+      .print-only-header { display: block !important; }
     }
 
     .print-only-header {
@@ -1332,9 +1229,9 @@
         </div>
       </div>
 
-      <div id="firebase-status-banner" class="firebase-status-pill unconfigured">
-        <span id="firebase-status-text">Memeriksa konfigurasi Firebase...</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openFirebaseConfigModal()">Setup Firebase</button>
+      <div id="firebase-status-banner" class="firebase-status-pill">
+        <span id="firebase-status-text">Terhubung ke Firebase: absenqr-a8e68</span>
+        <i data-lucide="check-circle-2" style="width:16px; color:#059669;"></i>
       </div>
 
       <form id="login-form">
@@ -1354,7 +1251,7 @@
       </form>
 
       <div class="mt-4 text-center text-xs text-muted">
-        Pastikan akun telah terdaftar di <strong>Firebase Authentication</strong>.
+        Login menggunakan akun yang terdaftar pada <strong>Firebase Authentication</strong>.
       </div>
     </div>
   </div>
@@ -1441,7 +1338,6 @@
         </button>
       </nav>
 
-      <!-- Bottom Sidebar Live Status Card -->
       <div class="sidebar-status-card">
         <div class="sidebar-status-header">
           <i data-lucide="radio" style="width:15px;"></i>
@@ -1459,18 +1355,15 @@
           <span>WA Gateway</span>
           <strong id="side-wa-status" style="color: #FBBF24;">Belum Setup</strong>
         </div>
-        <div class="sidebar-status-footer" id="side-last-sync">Sinkronisasi: Real-time</div>
+        <div class="sidebar-status-footer" id="side-last-sync">Project: absenqr-a8e68</div>
       </div>
     </aside>
 
     <!-- MAIN CONTENT WORKSPACE -->
     <main class="main-content">
 
-      <!-- =================================================================
-           PAGE 1: DASHBOARD
-           ================================================================= -->
+      <!-- PAGE 1: DASHBOARD -->
       <section id="page-dashboard" class="page-section">
-        <!-- Row 1: 6 Gradient KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card kpi-1">
             <div class="kpi-top">
@@ -1563,7 +1456,7 @@
           </div>
         </div>
 
-        <!-- Row 2: Line Chart + Doughnut Chart + WA Delivery Summary -->
+        <!-- Row 2 -->
         <div class="dash-row-2">
           <div class="card">
             <div class="card-header">
@@ -1638,7 +1531,7 @@
           </div>
         </div>
 
-        <!-- Row 3: Top 5 Classes + Operational Summary + Pink Follow-Up Alert Card -->
+        <!-- Row 3 -->
         <div class="dash-row-3">
           <div class="card">
             <div class="card-header">
@@ -1739,7 +1632,7 @@
           </div>
         </div>
 
-        <!-- Row 4: Monthly Bar Chart + Recent Scan & WA Logs + Class Horizontal Bar Chart -->
+        <!-- Row 4 -->
         <div class="dash-row-4">
           <div class="card">
             <div class="card-header">
@@ -1772,9 +1665,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 2: SCAN ABSEN QR CODE
-           ================================================================= -->
+      <!-- PAGE 2: SCAN ABSEN QR CODE -->
       <section id="page-scan-absen" class="page-section hidden">
         <div class="page-header">
           <div class="page-title">
@@ -1787,7 +1678,6 @@
         </div>
 
         <div class="scan-layout">
-          <!-- Left Scanner Controls -->
           <div class="card">
             <div class="mode-switcher">
               <button type="button" id="btn-mode-masuk" class="mode-btn active-masuk" onclick="setScanMode('masuk')">
@@ -1823,7 +1713,6 @@
             </div>
           </div>
 
-          <!-- Right Live Feedback & Today Scan Log -->
           <div>
             <div id="scan-result-box" class="scan-result-banner">
               <div class="scan-avatar" id="scan-res-avatar">QR</div>
@@ -1865,9 +1754,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 3: DATA SISWA
-           ================================================================= -->
+      <!-- PAGE 3: DATA SISWA -->
       <section id="page-data-siswa" class="page-section hidden">
         <div class="page-header">
           <div class="page-title">
@@ -1926,9 +1813,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 4: CETAK KARTU QR
-           ================================================================= -->
+      <!-- PAGE 4: CETAK KARTU QR -->
       <section id="page-cetak-kartu" class="page-section hidden">
         <div class="page-header no-print">
           <div class="page-title">
@@ -1962,9 +1847,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 5: REKAP ABSEN
-           ================================================================= -->
+      <!-- PAGE 5: REKAP ABSEN -->
       <section id="page-rekap-absen" class="page-section hidden">
         <div class="print-only-header">
           <h2 id="print-rekap-school">LAPORAN REKAPITULASI KEHADIRAN SISWA</h2>
@@ -2042,9 +1925,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 6: TINDAK LANJUT
-           ================================================================= -->
+      <!-- PAGE 6: TINDAK LANJUT -->
       <section id="page-tindak-lanjut" class="page-section hidden">
         <div class="page-header">
           <div class="page-title">
@@ -2094,9 +1975,7 @@
         </div>
       </section>
 
-      <!-- =================================================================
-           PAGE 7: PENGATURAN SEKOLAH & WA GATEWAY
-           ================================================================= -->
+      <!-- PAGE 7: PENGATURAN SEKOLAH & WA GATEWAY -->
       <section id="page-pengaturan" class="page-section hidden">
         <div class="page-header">
           <div class="page-title">
@@ -2111,7 +1990,6 @@
           <button type="button" class="tab-btn" onclick="switchSettingsTab('tab-users', this)">Manajemen Pengguna</button>
         </div>
 
-        <!-- Tab 1: Sekolah & Jam -->
         <div id="tab-sekolah" class="settings-tab card">
           <form id="form-settings-sekolah" onsubmit="saveSchoolSettings(event)">
             <div class="form-grid-2">
@@ -2168,7 +2046,6 @@
           </form>
         </div>
 
-        <!-- Tab 2: WA Gateway -->
         <div id="tab-wa" class="settings-tab card hidden">
           <form id="form-settings-wa" onsubmit="saveWaSettings(event)">
             <div class="flex items-center justify-between mb-4" style="background:#F8FAFC; padding:12px 14px; border-radius:8px;">
@@ -2250,10 +2127,9 @@
           </form>
         </div>
 
-        <!-- Tab 3: Users Management -->
         <div id="tab-users" class="settings-tab card hidden">
           <div class="mb-3" style="background:#EFF6FF; padding:12px 14px; border-radius:8px; color:#1E40AF; font-size:12.5px;">
-            <strong>Catatan Akun Pengguna:</strong> Buat akun email/password melalui menu <em>Authentication &rarr; Users</em> di Firebase Console, kemudian atur role (<strong>Admin</strong>, <strong>Petugas Piket</strong>, atau <strong>Wali Kelas</strong>) pada daftar di bawah ini saat pengguna pertama kali login atau tambahkan UID-nya.
+            <strong>Catatan Akun Pengguna:</strong> Buat akun email/password melalui menu <em>Authentication &rarr; Users</em> di Firebase Console, kemudian atur role (<strong>Admin</strong>, <strong>Petugas Piket</strong>, atau <strong>Wali Kelas</strong>) pada daftar di bawah ini saat pengguna pertama kali login.
           </div>
           <div class="table-responsive">
             <table>
@@ -2279,44 +2155,8 @@
   </div>
 
   <!-- =====================================================================
-       MODALS (FIREBASE CONFIG, STUDENT CRUD, MANUAL ABSEN, TINDAK LANJUT)
+       MODALS (STUDENT CRUD, MANUAL ABSEN, TINDAK LANJUT)
        ===================================================================== -->
-  <!-- Modal Setup Firebase Config -->
-  <div id="modal-firebase-config" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>Konfigurasi Koneksi Firebase</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-firebase-config')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p class="text-xs text-muted mb-3">
-          Tempelkan objek <code>firebaseConfig</code> dari Firebase Console (Project Settings &rarr; General &rarr; Your apps) dalam format JSON, atau isi masing-masing kolom di bawah ini.
-        </p>
-        <div class="form-group">
-          <label class="form-label">API Key</label>
-          <input type="text" id="fb-cfg-apiKey" class="form-control" placeholder="AIzaSy..." />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Auth Domain</label>
-          <input type="text" id="fb-cfg-authDomain" class="form-control" placeholder="nama-project.firebaseapp.com" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Project ID</label>
-          <input type="text" id="fb-cfg-projectId" class="form-control" placeholder="nama-project" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">App ID</label>
-          <input type="text" id="fb-cfg-appId" class="form-control" placeholder="1:123456:web:abcdef" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modal-firebase-config')">Batal</button>
-        <button type="button" class="btn btn-primary" onclick="saveFirebaseConfigFromUI()">Simpan &amp; Muat Ulang</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Tambah / Edit Siswa -->
   <div id="modal-student" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -2379,7 +2219,6 @@
     </div>
   </div>
 
-  <!-- Modal Input / Koreksi Absensi Manual -->
   <div id="modal-manual-absen" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -2421,7 +2260,6 @@
     </div>
   </div>
 
-  <!-- Modal Catat / Edit Tindak Lanjut -->
   <div id="modal-tindak-lanjut" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -2482,7 +2320,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
+  <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
   <!-- =====================================================================
@@ -2514,47 +2352,21 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     /* =====================================================================
-       3. FIREBASE CONFIGURATION
+       3. FIREBASE CONFIGURATION (PROJECT: absenqr-a8e68)
        ===================================================================== */
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnk2UgboyuFz_XlizB4-5xzqapa7eYEvg",
+      authDomain: "absenqr-a8e68.firebaseapp.com",
+      projectId: "absenqr-a8e68",
+      storageBucket: "absenqr-a8e68.firebasestorage.app",
+      messagingSenderId: "33257803209",
+      appId: "1:33257803209:web:dea65214127c77f5be2c18",
+      measurementId: "G-TTHY67YD4V"
     };
 
-    function getActiveFirebaseConfig() {
-      try {
-        const saved = localStorage.getItem("siabsen_firebase_config");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (e) {
-        console.warn("Gagal membaca konfigurasi tersimpan:", e);
-      }
-      return DEFAULT_FIREBASE_CONFIG;
-    }
-
-    const firebaseConfig = getActiveFirebaseConfig();
-    const isFirebaseConfigured = Boolean(
-      firebaseConfig.apiKey &&
-      firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" &&
-      firebaseConfig.projectId &&
-      firebaseConfig.projectId !== "YOUR_PROJECT_ID"
-    );
-
-    let app = null;
-    let auth = null;
-    let db = null;
-
-    if (isFirebaseConfigured) {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-    }
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     /* =====================================================================
        7. APPLICATION STATE
@@ -2634,7 +2446,7 @@
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         osc.start();
         osc.stop(ctx.currentTime + (type === "error" ? 0.35 : 0.16));
-      } catch (e) { /* Audio blocked by browser policy */ }
+      } catch (e) {}
     }
 
     function showToast(message, type = "success") {
@@ -2654,57 +2466,15 @@
         .replace(/"/g, "&quot;");
     }
 
-    /* =====================================================================
-       4. AUTHENTICATION & ROLE-BASED ACCESS CONTROL
-       ===================================================================== */
-    function updateFirebaseBanner() {
-      const banner = document.getElementById("firebase-status-banner");
-      const text = document.getElementById("firebase-status-text");
-      if (isFirebaseConfigured) {
-        banner.className = "firebase-status-pill configured";
-        text.textContent = `Terhubung ke Project: ${firebaseConfig.projectId}`;
-      } else {
-        banner.className = "firebase-status-pill unconfigured";
-        text.textContent = "Firebase belum dikonfigurasi";
-      }
-    }
-
-    window.openFirebaseConfigModal = () => {
-      document.getElementById("fb-cfg-apiKey").value = isFirebaseConfigured ? firebaseConfig.apiKey : "";
-      document.getElementById("fb-cfg-authDomain").value = isFirebaseConfigured ? firebaseConfig.authDomain : "";
-      document.getElementById("fb-cfg-projectId").value = isFirebaseConfigured ? firebaseConfig.projectId : "";
-      document.getElementById("fb-cfg-appId").value = isFirebaseConfigured ? firebaseConfig.appId : "";
-      document.getElementById("modal-firebase-config").classList.remove("hidden");
-    };
-
     window.closeModal = (id) => {
       document.getElementById(id).classList.add("hidden");
     };
 
-    window.saveFirebaseConfigFromUI = () => {
-      const apiKey = document.getElementById("fb-cfg-apiKey").value.trim();
-      const authDomain = document.getElementById("fb-cfg-authDomain").value.trim();
-      const projectId = document.getElementById("fb-cfg-projectId").value.trim();
-      const appId = document.getElementById("fb-cfg-appId").value.trim();
-
-      if (!apiKey || !authDomain || !projectId) {
-        showToast("API Key, Auth Domain, dan Project ID wajib diisi.", "error");
-        return;
-      }
-
-      const cfg = { apiKey, authDomain, projectId, appId };
-      localStorage.setItem("siabsen_firebase_config", JSON.stringify(cfg));
-      window.location.reload();
-    };
-
+    /* =====================================================================
+       4. AUTHENTICATION & ROLE-BASED ACCESS CONTROL
+       ===================================================================== */
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isFirebaseConfigured) {
-        showToast("Silakan lengkapi Setup Firebase terlebih dahulu.", "warning");
-        openFirebaseConfigModal();
-        return;
-      }
-
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
       const errEl = document.getElementById("login-error-msg");
@@ -2727,7 +2497,7 @@
 
     window.handleLogout = async () => {
       if (state.isScanningCam) await stopCameraScanner();
-      if (auth) await signOut(auth);
+      await signOut(auth);
     };
 
     async function loadOrBootstrapUserProfile(user) {
@@ -2742,7 +2512,6 @@
         return data;
       }
 
-      // Jika koleksi users masih kosong, user pertama otomatis menjadi admin awal
       const existingUsers = await getDocs(query(collection(db, "users"), limit(1)));
       const initialRole = existingUsers.empty ? "admin" : "piket";
       const profile = {
@@ -2889,7 +2658,6 @@
 
     async function executeGatewayRequest(targetPhone, message) {
       try {
-        // Menggunakan Serverless Relay /api/send-wa agar bebas CORS dan token aman
         const res = await fetch("/api/send-wa", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2918,7 +2686,6 @@
         showToast("Masukkan nomor WhatsApp tujuan pengujian.", "warning");
         return;
       }
-      // Ambil nilai form saat ini agar bisa dites sebelum disimpan
       state.waSettings.provider = document.getElementById("wa-provider").value;
       state.waSettings.api_url = document.getElementById("wa-api-url").value.trim();
       state.waSettings.api_token = document.getElementById("wa-api-token").value.trim();
@@ -2936,7 +2703,7 @@
     };
 
     /* =====================================================================
-       8. UI COMPONENTS & DASHBOARD ANALYTICS RENDERER
+       8. UI COMPONENTS & DASHBOARD ANALYTICS
        ===================================================================== */
     function syncSettingsUI() {
       const s = state.schoolSettings;
@@ -2958,7 +2725,6 @@
         sideWa.style.color = "#94A3B8";
       }
 
-      // Populate form inputs
       document.getElementById("set-nama-sekolah").value = s.nama_sekolah || "";
       document.getElementById("set-npsn").value = s.npsn || "";
       document.getElementById("set-alamat").value = s.alamat || "";
@@ -3040,7 +2806,6 @@
       const waSentLogs = state.todayWaLogs.filter((l) => l.status === "terkirim");
       const waFailedLogs = state.todayWaLogs.filter((l) => l.status === "gagal");
 
-      // KPI Cards
       document.getElementById("kpi-total-siswa").textContent = totalSiswa;
       document.getElementById("kpi-hadir").textContent = hadirCount;
       const pctHadir = totalSiswa > 0 ? Math.round(((hadirCount + terlambatCount) / totalSiswa) * 100) : 0;
@@ -3051,14 +2816,12 @@
       document.getElementById("kpi-alpa").textContent = alpaOrUnscanned;
       document.getElementById("kpi-wa-sent").textContent = waSentLogs.length;
 
-      // WA Summary Card
       document.getElementById("wa-sum-masuk").textContent = waSentLogs.filter((l) => l.tipe_pesan === "Masuk").length;
       document.getElementById("wa-sum-terlambat").textContent = waSentLogs.filter((l) => l.tipe_pesan === "Terlambat").length;
       document.getElementById("wa-sum-pulang").textContent = waSentLogs.filter((l) => l.tipe_pesan === "Pulang").length;
       document.getElementById("wa-sum-gagal").textContent = waFailedLogs.length;
       document.getElementById("wa-sum-total").textContent = `${waSentLogs.length} Pesan`;
 
-      // Operational Summary Card
       const classes = [...new Set(activeStudents.map((s) => s.kelas).filter(Boolean))].sort();
       document.getElementById("op-total-kelas").textContent = classes.length;
       document.getElementById("op-total-kartu").textContent = totalSiswa;
@@ -3067,7 +2830,6 @@
       const pendingTl = state.followUps.filter((f) => f.status_penanganan !== "Selesai");
       document.getElementById("op-pending-tl").textContent = pendingTl.length;
 
-      // Top 5 Classes Table
       const classStats = classes.map((cls) => {
         const clsStudents = activeStudents.filter((s) => s.kelas === cls);
         const clsPresent = state.todayAttendance.filter(
@@ -3091,7 +2853,6 @@
         `).join("");
       }
 
-      // Pink Alert Card (Tindak Lanjut)
       document.getElementById("dash-alert-count").textContent = `(${pendingTl.length} Siswa)`;
       const alertBody = document.getElementById("dash-alert-body");
       if (pendingTl.length === 0) {
@@ -3107,7 +2868,6 @@
         `).join("");
       }
 
-      // Recent Activity Feed
       const activityBox = document.getElementById("dash-recent-activity");
       const sortedAtt = [...state.todayAttendance]
         .filter((a) => a.jam_masuk || a.jam_pulang)
@@ -3142,12 +2902,10 @@
         }).join("");
       }
 
-      // Render Charts
       renderDashboardCharts({ hadirCount, terlambatCount, izinSakitCount, alpaOrUnscanned, classStats });
     }
 
     async function renderDashboardCharts({ hadirCount, terlambatCount, izinSakitCount, alpaOrUnscanned, classStats }) {
-      // 1. Doughnut Chart
       const ctxDonut = document.getElementById("chart-status-donut");
       if (state.charts.donut) state.charts.donut.destroy();
       state.charts.donut = new Chart(ctxDonut, {
@@ -3171,7 +2929,6 @@
         }
       });
 
-      // 2. Horizontal Bar Chart (Per Kelas)
       const ctxClass = document.getElementById("chart-class-horizontal");
       if (state.charts.classBar) state.charts.classBar.destroy();
       const topClasses = classStats.slice(0, 6);
@@ -3195,7 +2952,6 @@
         }
       });
 
-      // 3. Weekly Trend Line Chart (7 Hari Terakhir dari Firestore)
       const dates7 = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(state.selectedDate);
@@ -3244,7 +3000,6 @@
         }
       });
 
-      // 4. Monthly Bar Chart (Jan - Des Tahun Berjalan)
       const yearStr = state.selectedDate.slice(0, 4);
       document.getElementById("dash-year-label").textContent = yearStr;
       const snapYear = await getDocs(
@@ -3336,7 +3091,6 @@
       const nis = String(rawCode).trim();
       const nowMs = Date.now();
 
-      // Cooldown 15 detik untuk mencegah double-scan tidak sengaja
       if (state.recentScanCooldown[nis] && nowMs - state.recentScanCooldown[nis] < 15000) {
         return;
       }
@@ -3382,7 +3136,6 @@
           return;
         }
 
-        // Hitung keterlambatan
         const [bHour, bMin] = (state.schoolSettings.jam_masuk_batas || "07:15").split(":").map(Number);
         const toleransi = Number(state.schoolSettings.toleransi_menit || 0);
         const limitMinutes = bHour * 60 + bMin + toleransi;
@@ -3395,7 +3148,6 @@
         const statusStr = isLate ? "Terlambat" : "Hadir";
         const ketStr = isLate ? `Terlambat ${diffLate} menit` : "Tepat waktu";
 
-        // Kirim WA jika diaktifkan
         let waStatus = "nonaktif";
         const shouldSendWa = isLate ? state.waSettings.kirim_saat_terlambat : state.waSettings.kirim_saat_masuk;
         if (state.waSettings.aktif && shouldSendWa) {
@@ -3436,7 +3188,6 @@
         resMeta.textContent = `NIS: ${siswa.nis} | Kelas: ${siswa.kelas} | Jam Masuk: ${timeNow} (${ketStr})`;
         resWa.textContent = `Status WA Orang Tua (${siswa.no_wa_ortu}): ${waStatus.toUpperCase()}`;
       } else {
-        // Mode Pulang
         if (!existingData || !existingData.jam_masuk) {
           playBeep("error");
           resBox.className = "scan-result-banner error";
@@ -4272,7 +4023,6 @@
        11. INITIALIZATION
        ===================================================================== */
     function initApp() {
-      updateFirebaseBanner();
       lucide.createIcons();
 
       const datePicker = document.getElementById("global-date-picker");
@@ -4282,8 +4032,6 @@
         const badge = document.getElementById("scan-clock-badge");
         if (badge) badge.textContent = `${getCurrentTimeStr()} WIB`;
       }, 1000);
-
-      if (!isFirebaseConfigured) return;
 
       onAuthStateChanged(auth, async (user) => {
         const btn = document.getElementById("login-submit-btn");
