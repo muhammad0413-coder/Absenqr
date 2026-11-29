@@ -3111,12 +3111,8 @@
 
     async function executeGatewayRequest(targetPhone, message) {
       const provider = state.waSettings.provider || "fonnte";
-      let apiUrl = String(state.waSettings.api_url || "").trim();
+      let apiUrl = sanitizeGatewayUrl(state.waSettings.api_url, provider);
       const apiToken = String(state.waSettings.api_token || "").trim();
-
-      if (provider === "fonnte" && (!apiUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(apiUrl))) {
-        apiUrl = "https://api.fonnte.com/send";
-      }
 
       if (!apiUrl || !apiToken) {
         return { ok: false, detail: "Endpoint API URL atau API Token masih kosong." };
@@ -3211,8 +3207,12 @@
         showToast("Masukkan nomor WhatsApp tujuan pengujian yang valid (contoh: 6281234567890).", "warning");
         return;
       }
-      state.waSettings.provider = document.getElementById("wa-provider").value;
-      state.waSettings.api_url = document.getElementById("wa-api-url").value.trim();
+      const provider = document.getElementById("wa-provider").value;
+      const cleanUrl = sanitizeGatewayUrl(document.getElementById("wa-api-url").value, provider);
+      document.getElementById("wa-api-url").value = cleanUrl;
+
+      state.waSettings.provider = provider;
+      state.waSettings.api_url = cleanUrl;
       state.waSettings.api_token = document.getElementById("wa-api-token").value.trim();
 
       diagBox.classList.remove("hidden");
@@ -3276,7 +3276,7 @@
 
       document.getElementById("wa-aktif").checked = Boolean(w.aktif);
       document.getElementById("wa-provider").value = w.provider || "fonnte";
-      document.getElementById("wa-api-url").value = w.api_url || "";
+      document.getElementById("wa-api-url").value = sanitizeGatewayUrl(w.api_url || "", w.provider || "fonnte");
       document.getElementById("wa-api-token").value = w.api_token || "";
       document.getElementById("wa-send-masuk").checked = w.kirim_saat_masuk !== false;
       document.getElementById("wa-send-terlambat").checked = w.kirim_saat_terlambat !== false;
@@ -4448,6 +4448,18 @@
       else if (provider === "ultramsg") urlInput.value = "https://api.ultramsg.com/INSTANCE_ID/messages/chat";
     };
 
+    function sanitizeGatewayUrl(rawUrl, provider = "fonnte") {
+      let u = String(rawUrl || "").trim();
+      if (u.includes("](")) {
+        u = u.split("](")[0].replace(/^\[/, "").trim();
+      }
+      u = u.replace(/^\[|\]$/g, "").trim();
+      if (provider === "fonnte" && (!u || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(u))) {
+        return "https://api.fonnte.com/send";
+      }
+      return u;
+    }
+
     window.saveSchoolSettings = async (e) => {
       e.preventDefault();
       try {
@@ -4476,11 +4488,8 @@
       e.preventDefault();
       try {
         const provider = document.getElementById("wa-provider").value;
-        let apiUrl = document.getElementById("wa-api-url").value.trim();
-        if (provider === "fonnte" && (!apiUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(apiUrl))) {
-          apiUrl = "https://api.fonnte.com/send";
-          document.getElementById("wa-api-url").value = apiUrl;
-        }
+        const apiUrl = sanitizeGatewayUrl(document.getElementById("wa-api-url").value, provider);
+        document.getElementById("wa-api-url").value = apiUrl;
 
         const payload = {
           aktif: document.getElementById("wa-aktif").checked,
