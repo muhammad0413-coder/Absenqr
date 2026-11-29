@@ -1,12 +1,17 @@
-// Lokasi file: api/send-wa.js
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ success: false, message: "Method not allowed" });
   }
 
   const { provider, apiUrl, apiToken, target, message } = req.body || {};
+  let cleanUrl = String(apiUrl || "").trim();
+  const cleanToken = String(apiToken || "").trim();
 
-  if (!apiUrl || !apiToken || !target || !message) {
+  if (provider === "fonnte" && (!cleanUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(cleanUrl))) {
+    cleanUrl = "https://api.fonnte.com/send";
+  }
+
+  if (!cleanUrl || !cleanToken || !target || !message) {
     return res.status(400).json({
       success: false,
       message: "Konfigurasi API URL, Token, nomor tujuan, atau pesan belum lengkap."
@@ -22,18 +27,18 @@ export default async function handler(req, res) {
       formData.append("message", message);
       formData.append("countryCode", "62");
 
-      response = await fetch(apiUrl, {
+      response = await fetch(cleanUrl, {
         method: "POST",
         headers: {
-          Authorization: apiToken
+          Authorization: cleanToken
         },
         body: formData
       });
     } else if (provider === "wablas") {
-      response = await fetch(apiUrl, {
+      response = await fetch(cleanUrl, {
         method: "POST",
         headers: {
-          Authorization: apiToken,
+          Authorization: cleanToken,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -42,15 +47,14 @@ export default async function handler(req, res) {
         })
       });
     } else {
-      // Ultramsg atau Custom HTTP REST API
-      response = await fetch(apiUrl, {
+      response = await fetch(cleanUrl, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiToken}`,
+          Authorization: `Bearer ${cleanToken}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          token: apiToken,
+          token: cleanToken,
           to: target,
           target: target,
           body: message,
@@ -67,10 +71,17 @@ export default async function handler(req, res) {
       parsed = { detail: rawText };
     }
 
-    const isSuccess = response.ok && parsed.status !== false;
+    const isSuccess = response.ok && parsed.status !== false && parsed.status !== "false";
+    const gatewayMsg =
+      parsed.reason ||
+      parsed.message ||
+      parsed.detail ||
+      parsed.error ||
+      (rawText ? rawText.slice(0, 160) : `HTTP ${response.status}`);
+
     return res.status(isSuccess ? 200 : 400).json({
       success: isSuccess,
-      message: parsed.reason || parsed.message || (isSuccess ? "Terkirim" : "Gagal dari gateway"),
+      message: isSuccess ? (gatewayMsg || "Terkirim") : gatewayMsg,
       data: parsed
     });
   } catch (error) {
