@@ -5,6 +5,10 @@ export default async function handler(req, res) {
 
   const { provider, apiUrl, apiToken, target, message } = req.body || {};
   let cleanUrl = String(apiUrl || "").trim();
+  if (cleanUrl.includes("](")) {
+    cleanUrl = cleanUrl.split("](")[0].replace(/^\[/, "").trim();
+  }
+  cleanUrl = cleanUrl.replace(/^\[|\]$/g, "").trim();
   const cleanToken = String(apiToken || "").trim();
 
   if (provider === "fonnte" && (!cleanUrl || /^https?:\/\/(api\.)?fonnte\.com\/?$/i.test(cleanUrl))) {
