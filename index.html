@@ -101,7 +101,7 @@
     .mb-3 { margin-bottom: 12px; }
     .mb-4 { margin-bottom: 16px; }
 
-    /* AUTH / LOGIN SCREEN (BERSIH TANPA BANNER TERHUBUNG FIREBASE) */
+    /* AUTH / LOGIN SCREEN */
     .auth-wrapper {
       min-height: 100vh;
       background: radial-gradient(circle at top right, #132659 0%, #081026 65%);
@@ -187,16 +187,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
+      padding: 0 16px;
       z-index: 1000;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 14px;
-      min-width: 222px;
+      gap: 12px;
+      min-width: 210px;
     }
 
     .topbar-logo-box {
@@ -210,6 +211,10 @@
       justify-content: center;
       font-weight: 800;
       flex-shrink: 0;
+    }
+
+    .topbar-title-group {
+      min-width: 0;
     }
 
     .topbar-title-group h1 {
@@ -237,6 +242,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: background 0.2s;
     }
 
@@ -248,7 +254,7 @@
       position: relative;
       flex: 1;
       max-width: 360px;
-      margin: 0 16px;
+      margin: 0 12px;
     }
 
     .topbar-search input {
@@ -277,7 +283,8 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .date-pill {
@@ -285,10 +292,10 @@
       color: var(--text-dark);
       border-radius: var(--radius-pill);
       height: 34px;
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 12.5px;
       font-weight: 600;
     }
@@ -316,6 +323,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: all 0.2s;
     }
 
@@ -344,8 +352,8 @@
     .user-profile-chip {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 4px 8px 4px 10px;
+      gap: 8px;
+      padding: 4px 8px;
       border-left: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
       cursor: pointer;
@@ -1177,30 +1185,39 @@
       background: #F8FAFC;
     }
 
+    /* SETTINGS TABS BAR - SELALU TAMPIL UTUH DI DESKTOP & HP */
     .tabs-bar {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      border-bottom: 1px solid var(--border-color);
+      background: #E2E8F0;
+      padding: 5px;
+      border-radius: 10px;
       margin-bottom: 16px;
-      overflow-x: auto;
     }
 
     .tab-btn {
-      padding: 10px 16px;
+      padding: 9px 14px;
       border: none;
       background: transparent;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-dark);
+      background: rgba(255, 255, 255, 0.5);
     }
 
     .tab-btn.active {
       color: var(--primary-blue);
-      border-bottom-color: var(--primary-blue);
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
     .empty-state {
@@ -1275,6 +1292,32 @@
       .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
       .user-meta { display: none; }
       .topbar-title-group span { display: none; }
+
+      /* Penyesuaian Header Mobile agar Foto Profil & Menu selalu muat utuh di layar HP */
+      .topbar { padding: 0 10px; gap: 6px; }
+      .topbar-left { min-width: 0; gap: 7px; flex-shrink: 1; overflow: hidden; }
+      .topbar-logo-box { width: 30px; height: 30px; }
+      .topbar-title-group h1 {
+        font-size: 12.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 84px;
+      }
+      .sidebar-toggle-btn { width: 30px; height: 30px; }
+      .topbar-right { gap: 4px; flex-shrink: 0; }
+      .date-pill { height: 30px; padding: 0 8px; gap: 4px; font-size: 11px; }
+      .date-pill svg { display: none; }
+      .date-pill input[type="date"] { font-size: 11px; width: 92px; }
+      .topbar-icon-btn { width: 30px; height: 30px; }
+      #topbar-maximize-btn,
+      #topbar-settings-btn { display: none; }
+      .user-profile-chip { padding: 2px; border-left: none; gap: 2px; }
+      .user-avatar-circle { width: 30px; height: 30px; }
+      .user-profile-chip .cam-hint { display: none; }
+
+      .tabs-bar { gap: 6px; }
+      .tab-btn { flex: 1 1 auto; text-align: center; padding: 8px 10px; font-size: 12px; }
     }
 
     @media print {
@@ -1398,14 +1441,14 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="topbar-logo-box">
-          <i data-lucide="qr-code" style="width:20px; height:20px;"></i>
+          <i data-lucide="qr-code" style="width:18px; height:18px;"></i>
         </div>
         <div class="topbar-title-group">
           <h1 id="topbar-school-name">SIABSEN-QR</h1>
           <span>Smart School Attendance &amp; WA</span>
         </div>
         <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Buka/Tutup Menu">
-          <i data-lucide="menu" style="width:18px; height:18px;"></i>
+          <i data-lucide="menu" style="width:17px; height:17px;"></i>
         </button>
       </div>
 
@@ -1421,16 +1464,16 @@
         </div>
 
         <button type="button" class="topbar-icon-btn" onclick="navigateTo('tindak-lanjut')" title="Notifikasi Tindak Lanjut">
-          <i data-lucide="bell" style="width:18px; height:18px;"></i>
+          <i data-lucide="bell" style="width:17px; height:17px;"></i>
           <span id="topbar-notif-badge" class="notif-badge hidden">0</span>
         </button>
 
         <button type="button" id="topbar-settings-btn" class="topbar-icon-btn" onclick="navigateTo('pengaturan')" title="Pengaturan Sekolah & WA">
-          <i data-lucide="settings" style="width:18px; height:18px;"></i>
+          <i data-lucide="settings" style="width:17px; height:17px;"></i>
         </button>
 
-        <button type="button" class="topbar-icon-btn" onclick="toggleFullScreen()" title="Layar Penuh">
-          <i data-lucide="maximize" style="width:17px; height:17px;"></i>
+        <button type="button" id="topbar-maximize-btn" class="topbar-icon-btn" onclick="toggleFullScreen()" title="Layar Penuh">
+          <i data-lucide="maximize" style="width:16px; height:16px;"></i>
         </button>
 
         <div class="user-profile-chip" onclick="openProfileModal()" title="Klik untuk Edit Profil & Foto">
@@ -1439,7 +1482,7 @@
             <div class="name" id="topbar-user-name">Pengguna</div>
             <div class="role" id="topbar-user-role">Admin</div>
           </div>
-          <i data-lucide="camera" style="width:14px;height:14px;color:#94A3B8;margin-left:2px;"></i>
+          <i data-lucide="camera" class="cam-hint" style="width:14px;height:14px;color:#94A3B8;margin-left:2px;"></i>
         </div>
       </div>
     </header>
@@ -2511,7 +2554,7 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (Pengganti confirm() bawaan browser) -->
+  <!-- Custom Confirm Modal -->
   <div id="modal-confirm" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width: 400px;">
       <div class="modal-header">
@@ -2672,7 +2715,7 @@
       toast.className = `toast ${type}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3800);
+      setTimeout(() => toast.remove(), 4500);
     }
 
     function showCustomConfirm(title, message, onConfirm, isDanger = false) {
@@ -2700,7 +2743,7 @@
     };
 
     /* =====================================================================
-       4. AUTHENTICATION, GOOGLE LOGIN & ADMIN APPROVAL (muhammad0413@admin.sd.belajar.id)
+       4. AUTHENTICATION, GOOGLE LOGIN & ADMIN APPROVAL
        ===================================================================== */
     window.toggleAuthMode = () => {
       state.isRegisterMode = !state.isRegisterMode;
@@ -2776,7 +2819,6 @@
         return data;
       }
 
-      // Pengguna baru: otomatis aktif HANYA jika email muhammad0413@admin.sd.belajar.id
       const profile = {
         nama: user.displayName || emailLower.split("@")[0],
         email: emailLower,
@@ -2816,7 +2858,7 @@
     }
 
     /* =====================================================================
-       4B. PROFILE & PHOTO EDITOR (KOMPRESI OTOMATIS & SIMPAN KE FIRESTORE)
+       4B. PROFILE & PHOTO EDITOR
        ===================================================================== */
     function renderUserAvatarUI() {
       const p = state.userProfile;
@@ -3015,10 +3057,10 @@
 
     async function triggerWhatsAppSend({ siswa, tipePesan, tanggal, jam, status, keterangan }) {
       const phone = normalizePhone(siswa.no_wa_ortu);
-      if (!phone) return { ok: false, reason: "Nomor WA kosong" };
+      if (!phone) return { ok: false, detail: "Nomor WA orang tua kosong" };
 
       if (!state.waSettings.aktif) {
-        return { ok: false, reason: "WA Gateway nonaktif" };
+        return { ok: false, detail: "WA Gateway masih nonaktif di Pengaturan" };
       }
 
       let tpl = state.waSettings.template_masuk;
@@ -4038,29 +4080,33 @@
       const siswa = state.students.find((s) => s.id === siswaId);
       if (!siswa) return;
 
-      const docId = `${tanggal}_${siswa.id}`;
-      await setDoc(doc(db, "absensi", docId), {
-        siswa_id: siswa.id,
-        nis: siswa.nis,
-        nama_siswa: siswa.nama,
-        kelas: siswa.kelas,
-        tanggal,
-        jam_masuk: status === "Hadir" || status === "Terlambat" ? getCurrentTimeStr() : null,
-        jam_pulang: null,
-        status,
-        menit_terlambat: 0,
-        keterangan: keterangan || `Input manual (${status})`,
-        wa_masuk_status: "nonaktif",
-        wa_pulang_status: "belum",
-        petugas_id: state.currentUser.uid,
-        updated_at: serverTimestamp()
-      }, { merge: true });
+      try {
+        const docId = `${tanggal}_${siswa.id}`;
+        await setDoc(doc(db, "absensi", docId), {
+          siswa_id: siswa.id,
+          nis: siswa.nis,
+          nama_siswa: siswa.nama,
+          kelas: siswa.kelas,
+          tanggal,
+          jam_masuk: status === "Hadir" || status === "Terlambat" ? getCurrentTimeStr() : null,
+          jam_pulang: null,
+          status,
+          menit_terlambat: 0,
+          keterangan: keterangan || `Input manual (${status})`,
+          wa_masuk_status: "nonaktif",
+          wa_pulang_status: "belum",
+          petugas_id: state.currentUser.uid,
+          updated_at: serverTimestamp()
+        }, { merge: true });
 
-      closeModal("modal-manual-absen");
-      showToast("Status absensi berhasil disimpan.");
-      await loadAttendanceByDate(state.selectedDate);
-      await loadRekapRange();
-      refreshAllViews();
+        closeModal("modal-manual-absen");
+        showToast("Status absensi berhasil disimpan.");
+        await loadAttendanceByDate(state.selectedDate);
+        await loadRekapRange();
+        refreshAllViews();
+      } catch (err) {
+        showToast("Gagal menyimpan absensi: " + err.message, "error");
+      }
     };
 
     window.exportRekapExcel = () => {
@@ -4164,46 +4210,55 @@
       const status = document.getElementById("tl-status").value;
       const sendWaNow = document.getElementById("tl-send-wa-now").checked;
 
-      let waSent = false;
-      if (sendWaNow) {
-        const waRes = await triggerWhatsAppSend({
-          siswa,
-          tipePesan: "Tindak Lanjut",
-          tanggal: state.selectedDate,
-          jam: getCurrentTimeStr(),
-          status,
-          keterangan: `${kategori} - ${catatan}`
-        });
-        waSent = waRes.ok;
+      try {
+        let waSent = false;
+        if (sendWaNow) {
+          const waRes = await triggerWhatsAppSend({
+            siswa,
+            tipePesan: "Tindak Lanjut",
+            tanggal: state.selectedDate,
+            jam: getCurrentTimeStr(),
+            status,
+            keterangan: `${kategori} - ${catatan}`
+          });
+          waSent = waRes.ok;
+          if (!waRes.ok) {
+            showToast("Catatan tersimpan, namun WA gagal: " + waRes.detail, "warning");
+          }
+        }
+
+        const payload = {
+          siswa_id: siswa.id,
+          nis: siswa.nis,
+          nama_siswa: siswa.nama,
+          kelas: siswa.kelas,
+          tanggal_kejadian: state.selectedDate,
+          kategori_masalah: kategori,
+          jenis_tindakan: tindakan,
+          catatan,
+          status_penanganan: status,
+          ditangani_oleh: state.userProfile.nama
+        };
+
+        if (sendWaNow) payload.wa_terkirim = waSent;
+
+        if (docId) {
+          await updateDoc(doc(db, "tindak_lanjut", docId), payload);
+        } else {
+          payload.wa_terkirim = waSent;
+          payload.created_at = serverTimestamp();
+          await addDoc(collection(db, "tindak_lanjut"), payload);
+        }
+
+        closeModal("modal-tindak-lanjut");
+        if (!sendWaNow || waSent) {
+          showToast("Data tindak lanjut berhasil disimpan.");
+        }
+        await loadFollowUps();
+        refreshAllViews();
+      } catch (err) {
+        showToast("Gagal menyimpan tindak lanjut: " + err.message, "error");
       }
-
-      const payload = {
-        siswa_id: siswa.id,
-        nis: siswa.nis,
-        nama_siswa: siswa.nama,
-        kelas: siswa.kelas,
-        tanggal_kejadian: state.selectedDate,
-        kategori_masalah: kategori,
-        jenis_tindakan: tindakan,
-        catatan,
-        status_penanganan: status,
-        ditangani_oleh: state.userProfile.nama
-      };
-
-      if (sendWaNow) payload.wa_terkirim = waSent;
-
-      if (docId) {
-        await updateDoc(doc(db, "tindak_lanjut", docId), payload);
-      } else {
-        payload.wa_terkirim = waSent;
-        payload.created_at = serverTimestamp();
-        await addDoc(collection(db, "tindak_lanjut"), payload);
-      }
-
-      closeModal("modal-tindak-lanjut");
-      showToast("Data tindak lanjut berhasil disimpan.");
-      await loadFollowUps();
-      refreshAllViews();
     };
 
     window.sendFollowUpWaDirect = async (tlId) => {
@@ -4215,23 +4270,27 @@
         return;
       }
 
-      const waRes = await triggerWhatsAppSend({
-        siswa,
-        tipePesan: "Tindak Lanjut",
-        tanggal: item.tanggal_kejadian,
-        jam: getCurrentTimeStr(),
-        status: item.status_penanganan,
-        keterangan: `${item.kategori_masalah} (${item.catatan})`
-      });
+      try {
+        const waRes = await triggerWhatsAppSend({
+          siswa,
+          tipePesan: "Tindak Lanjut",
+          tanggal: item.tanggal_kejadian,
+          jam: getCurrentTimeStr(),
+          status: item.status_penanganan,
+          keterangan: `${item.kategori_masalah} (${item.catatan})`
+        });
 
-      await updateDoc(doc(db, "tindak_lanjut", tlId), {
-        wa_terkirim: waRes.ok,
-        status_penanganan: item.status_penanganan === "Menunggu" ? "Diproses" : item.status_penanganan
-      });
+        await updateDoc(doc(db, "tindak_lanjut", tlId), {
+          wa_terkirim: waRes.ok,
+          status_penanganan: item.status_penanganan === "Menunggu" ? "Diproses" : item.status_penanganan
+        });
 
-      showToast(waRes.ok ? "Pesan WA tindak lanjut terkirim!" : "Gagal mengirim WA: " + waRes.detail, waRes.ok ? "success" : "error");
-      await loadFollowUps();
-      refreshAllViews();
+        showToast(waRes.ok ? "Pesan WA tindak lanjut terkirim!" : "Gagal mengirim WA: " + waRes.detail, waRes.ok ? "success" : "error");
+        await loadFollowUps();
+        refreshAllViews();
+      } catch (err) {
+        showToast("Gagal mengirim WA: " + err.message, "error");
+      }
     };
 
     window.renderFollowUpTable = () => {
@@ -4289,44 +4348,52 @@
 
     window.saveSchoolSettings = async (e) => {
       e.preventDefault();
-      const payload = {
-        nama_sekolah: document.getElementById("set-nama-sekolah").value.trim(),
-        npsn: document.getElementById("set-npsn").value.trim(),
-        alamat: document.getElementById("set-alamat").value.trim(),
-        telepon: document.getElementById("set-telepon").value.trim(),
-        kepala_sekolah: document.getElementById("set-kepsek").value.trim(),
-        nip_kepala: document.getElementById("set-nip-kepsek").value.trim(),
-        jam_masuk_batas: document.getElementById("set-jam-masuk").value,
-        toleransi_menit: Number(document.getElementById("set-toleransi").value || 0),
-        jam_pulang_mulai: document.getElementById("set-jam-pulang").value,
-        updated_at: serverTimestamp()
-      };
-      await setDoc(doc(db, "pengaturan", "sekolah"), payload, { merge: true });
-      state.schoolSettings = { ...state.schoolSettings, ...payload };
-      syncSettingsUI();
-      showToast("Pengaturan sekolah berhasil disimpan.");
+      try {
+        const payload = {
+          nama_sekolah: document.getElementById("set-nama-sekolah").value.trim(),
+          npsn: document.getElementById("set-npsn").value.trim(),
+          alamat: document.getElementById("set-alamat").value.trim(),
+          telepon: document.getElementById("set-telepon").value.trim(),
+          kepala_sekolah: document.getElementById("set-kepsek").value.trim(),
+          nip_kepala: document.getElementById("set-nip-kepsek").value.trim(),
+          jam_masuk_batas: document.getElementById("set-jam-masuk").value,
+          toleransi_menit: Number(document.getElementById("set-toleransi").value || 0),
+          jam_pulang_mulai: document.getElementById("set-jam-pulang").value,
+          updated_at: serverTimestamp()
+        };
+        await setDoc(doc(db, "pengaturan", "sekolah"), payload, { merge: true });
+        state.schoolSettings = { ...state.schoolSettings, ...payload };
+        syncSettingsUI();
+        showToast("Pengaturan sekolah berhasil disimpan.");
+      } catch (err) {
+        showToast("Gagal menyimpan pengaturan sekolah: " + err.message, "error");
+      }
     };
 
     window.saveWaSettings = async (e) => {
       e.preventDefault();
-      const payload = {
-        aktif: document.getElementById("wa-aktif").checked,
-        provider: document.getElementById("wa-provider").value,
-        api_url: document.getElementById("wa-api-url").value.trim(),
-        api_token: document.getElementById("wa-api-token").value.trim(),
-        kirim_saat_masuk: document.getElementById("wa-send-masuk").checked,
-        kirim_saat_terlambat: document.getElementById("wa-send-terlambat").checked,
-        kirim_saat_pulang: document.getElementById("wa-send-pulang").checked,
-        template_masuk: document.getElementById("wa-tpl-masuk").value,
-        template_terlambat: document.getElementById("wa-tpl-terlambat").value,
-        template_pulang: document.getElementById("wa-tpl-pulang").value,
-        template_tindak_lanjut: document.getElementById("wa-tpl-tl").value,
-        updated_at: serverTimestamp()
-      };
-      await setDoc(doc(db, "pengaturan", "wa_gateway"), payload, { merge: true });
-      state.waSettings = { ...state.waSettings, ...payload };
-      syncSettingsUI();
-      showToast("Konfigurasi WhatsApp Gateway berhasil disimpan.");
+      try {
+        const payload = {
+          aktif: document.getElementById("wa-aktif").checked,
+          provider: document.getElementById("wa-provider").value,
+          api_url: document.getElementById("wa-api-url").value.trim(),
+          api_token: document.getElementById("wa-api-token").value.trim(),
+          kirim_saat_masuk: document.getElementById("wa-send-masuk").checked,
+          kirim_saat_terlambat: document.getElementById("wa-send-terlambat").checked,
+          kirim_saat_pulang: document.getElementById("wa-send-pulang").checked,
+          template_masuk: document.getElementById("wa-tpl-masuk").value,
+          template_terlambat: document.getElementById("wa-tpl-terlambat").value,
+          template_pulang: document.getElementById("wa-tpl-pulang").value,
+          template_tindak_lanjut: document.getElementById("wa-tpl-tl").value,
+          updated_at: serverTimestamp()
+        };
+        await setDoc(doc(db, "pengaturan", "wa_gateway"), payload, { merge: true });
+        state.waSettings = { ...state.waSettings, ...payload };
+        syncSettingsUI();
+        showToast("Konfigurasi WhatsApp Gateway berhasil disimpan.");
+      } catch (err) {
+        showToast("Gagal menyimpan konfigurasi WA: " + err.message, "error");
+      }
     };
 
     function renderUsersTable() {
@@ -4375,13 +4442,17 @@
     }
 
     window.saveUserRole = async (uid) => {
-      const role = document.getElementById(`u-role-${uid}`).value;
-      const kelas_binaan = document.getElementById(`u-kelas-${uid}`).value.trim().toUpperCase();
-      const aktif = document.getElementById(`u-aktif-${uid}`).value === "true";
+      try {
+        const role = document.getElementById(`u-role-${uid}`).value;
+        const kelas_binaan = document.getElementById(`u-kelas-${uid}`).value.trim().toUpperCase();
+        const aktif = document.getElementById(`u-aktif-${uid}`).value === "true";
 
-      await updateDoc(doc(db, "users", uid), { role, kelas_binaan, aktif });
-      showToast(aktif ? "Izin akses pengguna disetujui!" : "Hak akses pengguna diperbarui.");
-      await loadUsersList();
+        await updateDoc(doc(db, "users", uid), { role, kelas_binaan, aktif });
+        showToast(aktif ? "Izin akses pengguna disetujui!" : "Hak akses pengguna diperbarui.");
+        await loadUsersList();
+      } catch (err) {
+        showToast("Gagal memperbarui izin pengguna: " + err.message, "error");
+      }
     };
 
     /* =====================================================================
