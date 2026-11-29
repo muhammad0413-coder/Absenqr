@@ -80,6 +80,7 @@
     .flex { display: flex; }
     .items-center { align-items: center; }
     .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
     .flex-wrap { flex-wrap: wrap; }
     .gap-2 { gap: 8px; }
     .gap-3 { gap: 12px; }
@@ -100,7 +101,7 @@
     .mb-3 { margin-bottom: 12px; }
     .mb-4 { margin-bottom: 16px; }
 
-    /* AUTH / LOGIN SCREEN */
+    /* AUTH / LOGIN SCREEN (BERSIH TANPA BANNER TERHUBUNG FIREBASE) */
     .auth-wrapper {
       min-height: 100vh;
       background: radial-gradient(circle at top right, #132659 0%, #081026 65%);
@@ -139,17 +140,39 @@
       flex-shrink: 0;
     }
 
-    .firebase-status-pill {
+    .auth-divider {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 8px;
+      text-align: center;
+      margin: 16px 0;
+      color: var(--text-muted);
       font-size: 12px;
-      margin-bottom: 18px;
-      background: #ECFDF5;
-      border: 1px solid #A7F3D0;
-      color: #065F46;
+      font-weight: 500;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .auth-divider span {
+      padding: 0 12px;
+    }
+
+    .btn-google {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      font-weight: 600;
+      height: 42px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-google:hover:not(:disabled) {
+      background: #F8FAFC;
+      border-color: #94A3B8;
     }
 
     /* TOP HEADER BAR */
@@ -322,8 +345,15 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      padding-left: 8px;
+      padding: 4px 8px 4px 10px;
       border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .user-profile-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .user-avatar-circle {
@@ -337,6 +367,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      border: 2px solid var(--gold-accent);
+      flex-shrink: 0;
+    }
+
+    .user-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .user-meta {
@@ -354,6 +393,41 @@
       color: #10B981;
       font-weight: 600;
       text-transform: capitalize;
+    }
+
+    /* PROFILE PHOTO EDIT PREVIEW */
+    .profile-photo-editor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .profile-photo-large {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #081026;
+      font-size: 36px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid var(--primary-blue);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .profile-photo-large img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* LEFT SIDEBAR */
@@ -414,6 +488,15 @@
       color: #FFFFFF;
       font-weight: 600;
       box-shadow: 0 4px 12px rgba(29, 99, 220, 0.35);
+    }
+
+    .sidebar-pending-pill {
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
     }
 
     .sidebar-status-card {
@@ -1196,26 +1279,34 @@
 
     @media print {
       body { background: #FFFFFF !important; }
-      .topbar, .sidebar, .no-print, .toast-container { display: none !important; }
+      .topbar, .sidebar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
       .main-content { margin: 0 !important; padding: 0 !important; }
       .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
       .cards-preview-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
       .print-only-header { display: block !important; }
+      .print-only-footer { display: flex !important; }
     }
 
     .print-only-header {
       display: none;
       text-align: center;
-      border-bottom: 2px solid #0F172A;
+      border-bottom: 3px double #0F172A;
       padding-bottom: 12px;
       margin-bottom: 16px;
+    }
+
+    .print-only-footer {
+      display: none;
+      justify-content: flex-end;
+      margin-top: 28px;
+      page-break-inside: avoid;
     }
   </style>
 </head>
 <body>
 
   <!-- =====================================================================
-       1. HTML STRUCTURE: LOGIN VIEW
+       1. HTML STRUCTURE: LOGIN / REGISTER VIEW (GOOGLE & EMAIL)
        ===================================================================== -->
   <div id="auth-view" class="auth-wrapper">
     <div class="auth-card">
@@ -1229,29 +1320,72 @@
         </div>
       </div>
 
-      <div id="firebase-status-banner" class="firebase-status-pill">
-        <span id="firebase-status-text">Terhubung ke Firebase: absenqr-a8e68</span>
-        <i data-lucide="check-circle-2" style="width:16px; color:#059669;"></i>
-      </div>
-
       <form id="login-form">
+        <div id="register-name-wrap" class="form-group hidden">
+          <label class="form-label" for="register-nama">Nama Lengkap</label>
+          <input type="text" id="register-nama" class="form-control" placeholder="Nama lengkap guru / petugas" />
+        </div>
         <div class="form-group">
           <label class="form-label" for="login-email">Email Pengguna</label>
-          <input type="email" id="login-email" class="form-control" placeholder="admin@sekolah.sch.id" required />
+          <input type="email" id="login-email" class="form-control" placeholder="nama@sekolah.sch.id" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="login-password">Kata Sandi</label>
-          <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" minlength="6" required />
         </div>
         <div id="login-error-msg" class="text-xs mb-3 hidden" style="color: #E11D48; font-weight: 600;"></div>
         <button type="submit" id="login-submit-btn" class="btn btn-primary w-full" style="height: 42px;">
           <i data-lucide="log-in" style="width:16px;"></i>
-          <span>Masuk ke Sistem</span>
+          <span id="login-btn-label">Masuk ke Sistem</span>
         </button>
       </form>
 
-      <div class="mt-4 text-center text-xs text-muted">
-        Login menggunakan akun yang terdaftar pada <strong>Firebase Authentication</strong>.
+      <div class="auth-divider"><span>atau</span></div>
+
+      <button type="button" id="google-login-btn" class="btn btn-google w-full" onclick="handleGoogleLogin()">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Masuk dengan Google</span>
+      </button>
+
+      <div class="mt-3 text-center text-xs text-muted">
+        <span id="auth-mode-prompt">Belum punya akun email?</span>
+        <button type="button" id="toggle-auth-mode-btn" onclick="toggleAuthMode()" style="background:none;border:none;color:var(--primary-blue);font-weight:700;cursor:pointer;text-decoration:underline;margin-left:4px;">
+          Daftar Akun Email
+        </button>
+      </div>
+
+      <div class="mt-3 text-center text-xs text-muted">
+        Akses aplikasi memerlukan persetujuan izin dari Admin Sekolah.
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       1B. HTML STRUCTURE: MENUNGGU PERSETUJUAN ADMIN
+       ===================================================================== -->
+  <div id="pending-view" class="auth-wrapper hidden">
+    <div class="auth-card text-center">
+      <div style="width:60px;height:60px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <i data-lucide="shield-alert" style="width:30px;height:30px;"></i>
+      </div>
+      <h2 style="font-size:18px;font-weight:800;color:#081026;">Menunggu Izin Admin</h2>
+      <p class="text-sm text-muted mt-2">
+        Akun Anda (<strong id="pending-user-email">-</strong>) telah tercatat, namun belum mendapatkan izin akses dari Admin Sekolah (<strong>muhammad0413@admin.sd.belajar.id</strong>).
+      </p>
+      <div class="mt-4" style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn btn-primary w-full" onclick="recheckApprovalStatus()">
+          <i data-lucide="refresh-cw" style="width:15px;"></i>
+          <span>Periksa Status Izin</span>
+        </button>
+        <button type="button" class="btn btn-outline w-full" onclick="handleLogout()">
+          <i data-lucide="log-out" style="width:15px;"></i>
+          <span>Keluar Akun</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1299,12 +1433,13 @@
           <i data-lucide="maximize" style="width:17px; height:17px;"></i>
         </button>
 
-        <div class="user-profile-chip">
+        <div class="user-profile-chip" onclick="openProfileModal()" title="Klik untuk Edit Profil & Foto">
           <div class="user-avatar-circle" id="topbar-user-avatar">A</div>
           <div class="user-meta">
             <div class="name" id="topbar-user-name">Pengguna</div>
             <div class="role" id="topbar-user-role">Admin</div>
           </div>
+          <i data-lucide="camera" style="width:14px;height:14px;color:#94A3B8;margin-left:2px;"></i>
         </div>
       </div>
     </header>
@@ -1332,6 +1467,10 @@
         </button>
         <button type="button" class="nav-item" data-page="pengaturan" id="nav-pengaturan" onclick="navigateTo('pengaturan')">
           <span class="nav-item-left"><i data-lucide="sliders" style="width:17px;"></i> Pengaturan &amp; WA</span>
+          <span id="sidebar-pending-users-badge" class="sidebar-pending-pill hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" onclick="openProfileModal()">
+          <span class="nav-item-left"><i data-lucide="user-cog" style="width:17px;"></i> Edit Profil &amp; Foto</span>
         </button>
         <button type="button" class="nav-item" onclick="handleLogout()">
           <span class="nav-item-left"><i data-lucide="log-out" style="width:17px;"></i> Keluar</span>
@@ -1355,7 +1494,7 @@
           <span>WA Gateway</span>
           <strong id="side-wa-status" style="color: #FBBF24;">Belum Setup</strong>
         </div>
-        <div class="sidebar-status-footer" id="side-last-sync">Project: absenqr-a8e68</div>
+        <div class="sidebar-status-footer" id="side-last-sync">Sistem Aktif</div>
       </div>
     </aside>
 
@@ -1847,17 +1986,18 @@
         </div>
       </section>
 
-      <!-- PAGE 5: REKAP ABSEN -->
+      <!-- PAGE 5: REKAP ABSEN & CETAK LAPORAN -->
       <section id="page-rekap-absen" class="page-section hidden">
         <div class="print-only-header">
-          <h2 id="print-rekap-school">LAPORAN REKAPITULASI KEHADIRAN SISWA</h2>
-          <p id="print-rekap-subtitle" class="text-sm"></p>
+          <h2 id="print-rekap-school" style="font-size:18px;font-weight:800;">LAPORAN REKAPITULASI KEHADIRAN SISWA</h2>
+          <p id="print-rekap-address" class="text-xs"></p>
+          <p id="print-rekap-subtitle" class="text-sm font-semibold mt-1"></p>
         </div>
 
         <div class="page-header no-print">
           <div class="page-title">
             <h2>Rekapitulasi Absensi Siswa</h2>
-            <p>Laporan kehadiran harian, rentang tanggal, koreksi status manual, dan export</p>
+            <p>Laporan kehadiran harian, rentang tanggal, koreksi status manual, dan cetak laporan</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" class="btn btn-primary" onclick="openManualAttendanceModal()">
@@ -1922,6 +2062,16 @@
               </tbody>
             </table>
           </div>
+
+          <div class="print-only-footer">
+            <div style="width: 240px; text-align: left; font-size: 12.5px;">
+              <p>Mengetahui,</p>
+              <p>Kepala Sekolah,</p>
+              <div style="height: 62px;"></div>
+              <p id="print-rekap-kepsek" style="font-weight:700; text-decoration:underline;">........................................</p>
+              <p id="print-rekap-nip">NIP. ....................................</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1975,19 +2125,19 @@
         </div>
       </section>
 
-      <!-- PAGE 7: PENGATURAN SEKOLAH & WA GATEWAY -->
+      <!-- PAGE 7: PENGATURAN SEKOLAH, WA GATEWAY & PERSETUJUAN PENGGUNA -->
       <section id="page-pengaturan" class="page-section hidden">
         <div class="page-header">
           <div class="page-title">
             <h2>Pengaturan Sekolah &amp; WhatsApp Gateway</h2>
-            <p>Konfigurasi identitas sekolah, aturan jam masuk/pulang, koneksi API WhatsApp, dan hak akses pengguna</p>
+            <p>Konfigurasi identitas sekolah, aturan jam masuk/pulang, koneksi API WhatsApp, dan persetujuan izin pengguna</p>
           </div>
         </div>
 
         <div class="tabs-bar">
           <button type="button" class="tab-btn active" onclick="switchSettingsTab('tab-sekolah', this)">Profil &amp; Jam Sekolah</button>
           <button type="button" class="tab-btn" onclick="switchSettingsTab('tab-wa', this)">WhatsApp Gateway &amp; Template</button>
-          <button type="button" class="tab-btn" onclick="switchSettingsTab('tab-users', this)">Manajemen Pengguna</button>
+          <button type="button" class="tab-btn" id="tab-btn-users" onclick="switchSettingsTab('tab-users', this)">Izin &amp; Manajemen Pengguna</button>
         </div>
 
         <div id="tab-sekolah" class="settings-tab card">
@@ -1995,7 +2145,7 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label">Nama Sekolah</label>
-                <input type="text" id="set-nama-sekolah" class="form-control" placeholder="SMA Negeri 1 Nusantara" required />
+                <input type="text" id="set-nama-sekolah" class="form-control" placeholder="SD Negeri 1 Nusantara" required />
               </div>
               <div class="form-group">
                 <label class="form-label">NPSN</label>
@@ -2129,17 +2279,17 @@
 
         <div id="tab-users" class="settings-tab card hidden">
           <div class="mb-3" style="background:#EFF6FF; padding:12px 14px; border-radius:8px; color:#1E40AF; font-size:12.5px;">
-            <strong>Catatan Akun Pengguna:</strong> Buat akun email/password melalui menu <em>Authentication &rarr; Users</em> di Firebase Console, kemudian atur role (<strong>Admin</strong>, <strong>Petugas Piket</strong>, atau <strong>Wali Kelas</strong>) pada daftar di bawah ini saat pengguna pertama kali login.
+            <strong>Kontrol Persetujuan Admin (muhammad0413@admin.sd.belajar.id):</strong> Pengguna baru yang login melalui Google atau Email otomatis berstatus <em>Menunggu Izin</em> hingga Anda mengubah statusnya menjadi <strong>Diizinkan (Aktif)</strong>.
           </div>
           <div class="table-responsive">
             <table>
               <thead>
                 <tr>
-                  <th>Nama</th>
+                  <th>Pengguna</th>
                   <th>Email</th>
                   <th>Role</th>
                   <th>Kelas Binaan</th>
-                  <th>Status</th>
+                  <th>Izin Akses</th>
                   <th class="text-right">Simpan</th>
                 </tr>
               </thead>
@@ -2155,8 +2305,49 @@
   </div>
 
   <!-- =====================================================================
-       MODALS (STUDENT CRUD, MANUAL ABSEN, TINDAK LANJUT)
+       MODALS (EDIT PROFIL & FOTO, STUDENT CRUD, MANUAL ABSEN, TINDAK LANJUT, CONFIRM)
        ===================================================================== -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>Edit Profil &amp; Foto Pengguna</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-profile')">&times;</button>
+      </div>
+      <form onsubmit="saveUserProfile(event)">
+        <div class="modal-body">
+          <div class="profile-photo-editor">
+            <div class="profile-photo-large" id="profile-modal-avatar">U</div>
+            <div class="flex gap-2 flex-wrap justify-center">
+              <label for="profile-photo-file" class="btn btn-outline btn-sm" style="cursor:pointer;">
+                <i data-lucide="camera" style="width:14px;"></i> Pilih / Ganti Foto
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" style="color:#E11D48;" onclick="clearProfilePhotoPreview()">
+                <i data-lucide="trash-2" style="width:14px;"></i> Hapus Foto
+              </button>
+            </div>
+            <input type="file" id="profile-photo-file" accept="image/*" class="hidden" onchange="handleProfilePhotoSelect(event)" />
+            <span class="text-xs text-muted text-center">Format JPG/PNG/WebP. Foto otomatis dikompresi agar ringan.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Akun</label>
+            <input type="email" id="prof-email" class="form-control" disabled style="background:#F1F5F9;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Tampilan *</label>
+            <input type="text" id="prof-nama" class="form-control" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-profile')">Batal</button>
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="save" style="width:15px;"></i> Simpan Profil
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-student" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -2320,6 +2511,23 @@
     </div>
   </div>
 
+  <!-- Custom Confirm Modal (Pengganti confirm() bawaan browser) -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title">Konfirmasi Tindakan</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-confirm')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="text-sm"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-confirm')">Batal</button>
+        <button type="button" id="confirm-modal-yes-btn" class="btn btn-primary">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -2331,6 +2539,10 @@
     import {
       getAuth,
       signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      updateProfile,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -2364,9 +2576,12 @@
       measurementId: "G-TTHY67YD4V"
     };
 
+    const MAIN_ADMIN_EMAIL = "muhammad0413@admin.sd.belajar.id";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
 
     /* =====================================================================
        7. APPLICATION STATE
@@ -2374,6 +2589,8 @@
     const state = {
       currentUser: null,
       userProfile: null,
+      isRegisterMode: false,
+      draftPhotoUrl: null,
       selectedDate: getLocalTodayDate(),
       scanMode: "masuk",
       html5QrCode: null,
@@ -2458,6 +2675,18 @@
       setTimeout(() => toast.remove(), 3800);
     }
 
+    function showCustomConfirm(title, message, onConfirm, isDanger = false) {
+      document.getElementById("confirm-modal-title").textContent = title;
+      document.getElementById("confirm-modal-message").textContent = message;
+      const yesBtn = document.getElementById("confirm-modal-yes-btn");
+      yesBtn.className = `btn ${isDanger ? "btn-danger" : "btn-primary"}`;
+      yesBtn.onclick = async () => {
+        closeModal("modal-confirm");
+        await onConfirm();
+      };
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -2471,29 +2700,60 @@
     };
 
     /* =====================================================================
-       4. AUTHENTICATION & ROLE-BASED ACCESS CONTROL
+       4. AUTHENTICATION, GOOGLE LOGIN & ADMIN APPROVAL (muhammad0413@admin.sd.belajar.id)
        ===================================================================== */
+    window.toggleAuthMode = () => {
+      state.isRegisterMode = !state.isRegisterMode;
+      document.getElementById("register-name-wrap").classList.toggle("hidden", !state.isRegisterMode);
+      document.getElementById("login-btn-label").textContent = state.isRegisterMode ? "Daftar Akun Email" : "Masuk ke Sistem";
+      document.getElementById("auth-mode-prompt").textContent = state.isRegisterMode ? "Sudah punya akun?" : "Belum punya akun email?";
+      document.getElementById("toggle-auth-mode-btn").textContent = state.isRegisterMode ? "Masuk di sini" : "Daftar Akun Email";
+      document.getElementById("login-error-msg").classList.add("hidden");
+    };
+
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
+      const nama = document.getElementById("register-nama").value.trim();
       const errEl = document.getElementById("login-error-msg");
       const btn = document.getElementById("login-submit-btn");
 
       errEl.classList.add("hidden");
       btn.disabled = true;
-      btn.innerHTML = `<span>Memverifikasi...</span>`;
+      document.getElementById("login-btn-label").textContent = "Memverifikasi...";
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        if (state.isRegisterMode) {
+          if (!nama) throw new Error("Nama lengkap wajib diisi saat mendaftar.");
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: nama });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
       } catch (err) {
-        errEl.textContent = "Login gagal: " + (err.code || err.message);
+        errEl.textContent = "Gagal: " + (err.code || err.message);
         errEl.classList.remove("hidden");
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="log-in" style="width:16px;"></i><span>Masuk ke Sistem</span>`;
-        lucide.createIcons();
+        document.getElementById("login-btn-label").textContent = state.isRegisterMode ? "Daftar Akun Email" : "Masuk ke Sistem";
       }
     });
+
+    window.handleGoogleLogin = async () => {
+      const errEl = document.getElementById("login-error-msg");
+      const gBtn = document.getElementById("google-login-btn");
+      errEl.classList.add("hidden");
+      gBtn.disabled = true;
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        errEl.textContent = "Login Google gagal: " + (err.code || err.message);
+        errEl.classList.remove("hidden");
+      } finally {
+        gBtn.disabled = false;
+      }
+    };
 
     window.handleLogout = async () => {
       if (state.isScanningCam) await stopCameraScanner();
@@ -2503,31 +2763,47 @@
     async function loadOrBootstrapUserProfile(user) {
       const userRef = doc(db, "users", user.uid);
       const snap = await getDoc(userRef);
+      const emailLower = (user.email || "").toLowerCase();
+      const isMainAdmin = emailLower === MAIN_ADMIN_EMAIL;
 
       if (snap.exists()) {
         const data = snap.data();
-        if (data.aktif === false) {
-          throw new Error("Akun Anda dinonaktifkan oleh Admin Sekolah.");
+        if (isMainAdmin && (data.role !== "admin" || data.aktif !== true)) {
+          await updateDoc(userRef, { role: "admin", aktif: true });
+          data.role = "admin";
+          data.aktif = true;
         }
         return data;
       }
 
-      const existingUsers = await getDocs(query(collection(db, "users"), limit(1)));
-      const initialRole = existingUsers.empty ? "admin" : "piket";
+      // Pengguna baru: otomatis aktif HANYA jika email muhammad0413@admin.sd.belajar.id
       const profile = {
-        nama: user.displayName || user.email.split("@")[0],
-        email: user.email,
-        role: initialRole,
+        nama: user.displayName || emailLower.split("@")[0],
+        email: emailLower,
+        photo_url: user.photoURL || "",
+        provider: user.providerData?.[0]?.providerId || "password",
+        role: isMainAdmin ? "admin" : "piket",
         kelas_binaan: "",
-        aktif: true,
+        aktif: isMainAdmin ? true : false,
         created_at: serverTimestamp()
       };
       await setDoc(userRef, profile);
       return profile;
     }
 
+    window.recheckApprovalStatus = async () => {
+      if (!state.currentUser) return;
+      showToast("Memeriksa status izin dari admin...", "warning");
+      const profile = await loadOrBootstrapUserProfile(state.currentUser);
+      if (profile.aktif === true) {
+        location.reload();
+      } else {
+        showToast("Izin akses belum disetujui oleh admin.", "error");
+      }
+    };
+
     function applyRolePermissions(role) {
-      const isAdmin = role === "admin";
+      const isAdmin = role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL;
       const isWali = role === "walikelas";
 
       document.getElementById("nav-pengaturan").classList.toggle("hidden", !isAdmin);
@@ -2540,16 +2816,129 @@
     }
 
     /* =====================================================================
+       4B. PROFILE & PHOTO EDITOR (KOMPRESI OTOMATIS & SIMPAN KE FIRESTORE)
+       ===================================================================== */
+    function renderUserAvatarUI() {
+      const p = state.userProfile;
+      if (!p) return;
+      const initial = (p.nama || p.email || "U").charAt(0).toUpperCase();
+      const avatarHtml = p.photo_url
+        ? `<img src="${escapeHtml(p.photo_url)}" alt="Foto Profil" />`
+        : `<span>${escapeHtml(initial)}</span>`;
+
+      document.getElementById("topbar-user-avatar").innerHTML = avatarHtml;
+      document.getElementById("topbar-user-name").textContent = p.nama || p.email;
+      document.getElementById("topbar-user-role").textContent = p.email === MAIN_ADMIN_EMAIL ? "Admin Utama" : (p.role || "User");
+    }
+
+    window.openProfileModal = () => {
+      const p = state.userProfile;
+      if (!p) return;
+      state.draftPhotoUrl = null;
+      document.getElementById("prof-email").value = p.email || "";
+      document.getElementById("prof-nama").value = p.nama || "";
+
+      const initial = (p.nama || p.email || "U").charAt(0).toUpperCase();
+      document.getElementById("profile-modal-avatar").innerHTML = p.photo_url
+        ? `<img src="${escapeHtml(p.photo_url)}" alt="Foto Profil" />`
+        : `<span>${escapeHtml(initial)}</span>`;
+
+      document.getElementById("modal-profile").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.handleProfilePhotoSelect = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Pilih file gambar (JPG, PNG, atau WebP).", "error");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_DIM = 240;
+          let w = img.width;
+          let h = img.height;
+
+          if (w > h) {
+            if (w > MAX_DIM) {
+              h = Math.round((h * MAX_DIM) / w);
+              w = MAX_DIM;
+            }
+          } else {
+            if (h > MAX_DIM) {
+              w = Math.round((w * MAX_DIM) / h);
+              h = MAX_DIM;
+            }
+          }
+
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          state.draftPhotoUrl = compressedDataUrl;
+          document.getElementById("profile-modal-avatar").innerHTML = `<img src="${compressedDataUrl}" alt="Preview Foto" />`;
+          showToast("Pratinjau foto siap. Klik Simpan Profil.", "success");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearProfilePhotoPreview = () => {
+      state.draftPhotoUrl = "";
+      const initial = (document.getElementById("prof-nama").value || "U").charAt(0).toUpperCase();
+      document.getElementById("profile-modal-avatar").innerHTML = `<span>${escapeHtml(initial)}</span>`;
+      showToast("Foto dihapus dari pratinjau. Klik Simpan Profil.", "warning");
+    };
+
+    window.saveUserProfile = async (e) => {
+      e.preventDefault();
+      const newNama = document.getElementById("prof-nama").value.trim();
+      if (!newNama || !state.currentUser) return;
+
+      const payload = {
+        nama: newNama,
+        updated_at: serverTimestamp()
+      };
+      if (state.draftPhotoUrl !== null) {
+        payload.photo_url = state.draftPhotoUrl;
+      }
+
+      try {
+        await updateDoc(doc(db, "users", state.currentUser.uid), payload);
+        state.userProfile.nama = newNama;
+        if (state.draftPhotoUrl !== null) {
+          state.userProfile.photo_url = state.draftPhotoUrl;
+          state.draftPhotoUrl = null;
+        }
+        renderUserAvatarUI();
+        closeModal("modal-profile");
+        showToast("Profil dan foto berhasil diperbarui!");
+      } catch (err) {
+        showToast("Gagal menyimpan profil: " + err.message, "error");
+      }
+    };
+
+    /* =====================================================================
        5. DATABASE FUNCTIONS (CLOUD FIRESTORE)
        ===================================================================== */
     async function loadAllCoreData() {
       try {
+        const isAdmin = state.userProfile?.role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL;
         await Promise.all([
           loadSettings(),
           loadStudents(),
           loadAttendanceByDate(state.selectedDate),
           loadWaLogsByDate(state.selectedDate),
-          loadFollowUps()
+          loadFollowUps(),
+          isAdmin ? loadUsersList() : Promise.resolve()
         ]);
         refreshAllViews();
       } catch (err) {
@@ -2564,7 +2953,7 @@
         state.schoolSettings = { ...state.schoolSettings, ...schSnap.data() };
       }
 
-      if (state.userProfile?.role === "admin") {
+      if (state.userProfile?.role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL) {
         const waSnap = await getDoc(doc(db, "pengaturan", "wa_gateway"));
         if (waSnap.exists()) {
           state.waSettings = { ...state.waSettings, ...waSnap.data() };
@@ -2597,9 +2986,19 @@
     }
 
     async function loadUsersList() {
-      if (state.userProfile?.role !== "admin") return;
+      const isAdmin = state.userProfile?.role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL;
+      if (!isAdmin) return;
       const snap = await getDocs(collection(db, "users"));
       state.allUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      const pendingCount = state.allUsers.filter((u) => u.aktif === false).length;
+      const sideBadge = document.getElementById("sidebar-pending-users-badge");
+      if (pendingCount > 0) {
+        sideBadge.textContent = pendingCount;
+        sideBadge.classList.remove("hidden");
+      } else {
+        sideBadge.classList.add("hidden");
+      }
       renderUsersTable();
     }
 
@@ -3282,7 +3681,7 @@
       const keyword = document.getElementById("student-search-input").value.toLowerCase();
       const clsFilter = document.getElementById("student-filter-class").value;
       const statusFilter = document.getElementById("student-filter-status").value;
-      const isAdmin = state.userProfile?.role === "admin";
+      const isAdmin = state.userProfile?.role === "admin" || state.userProfile?.email === MAIN_ADMIN_EMAIL;
 
       const filtered = state.students.filter((s) => {
         const matchKey = !keyword ||
@@ -3388,22 +3787,28 @@
       }
     };
 
-    window.deleteStudent = async (docId, nama) => {
-      if (!confirm(`Hapus data siswa "${nama}" secara permanen?`)) return;
-      try {
-        await deleteDoc(doc(db, "siswa", docId));
-        showToast("Data siswa dihapus.");
-        await loadStudents();
-        refreshAllViews();
-      } catch (err) {
-        showToast("Gagal menghapus siswa: " + err.message, "error");
-      }
+    window.deleteStudent = (docId, nama) => {
+      showCustomConfirm(
+        "Hapus Data Siswa",
+        `Apakah Anda yakin ingin menghapus data siswa "${nama}" secara permanen?`,
+        async () => {
+          try {
+            await deleteDoc(doc(db, "siswa", docId));
+            showToast("Data siswa dihapus.");
+            await loadStudents();
+            refreshAllViews();
+          } catch (err) {
+            showToast("Gagal menghapus siswa: " + err.message, "error");
+          }
+        },
+        true
+      );
     };
 
     window.downloadStudentTemplate = () => {
       const sample = [
-        { NIS: "2026001", NISN: "0091234567", NAMA: "Ahmad Fauzi", JK: "L", KELAS: "X-RPL-1", NAMA_ORTU: "Bpk. Hendra", NO_WA_ORTU: "6281234567890" },
-        { NIS: "2026002", NISN: "0091234568", NAMA: "Siti Aisyah", JK: "P", KELAS: "X-RPL-1", NAMA_ORTU: "Ibu Rina", NO_WA_ORTU: "6281298765432" }
+        { NIS: "2026001", NISN: "0091234567", NAMA: "Ahmad Fauzi", JK: "L", KELAS: "1A", NAMA_ORTU: "Bpk. Hendra", NO_WA_ORTU: "6281234567890" },
+        { NIS: "2026002", NISN: "0091234568", NAMA: "Siti Aisyah", JK: "P", KELAS: "1A", NAMA_ORTU: "Ibu Rina", NO_WA_ORTU: "6281298765432" }
       ];
       const ws = XLSX.utils.json_to_sheet(sample);
       const wb = XLSX.utils.book_new();
@@ -3572,7 +3977,7 @@
       });
     }
 
-    /* REKAP ABSEN */
+    /* REKAP ABSEN & CETAK LAPORAN */
     window.loadRekapRange = async () => {
       const start = document.getElementById("rekap-date-start").value;
       const end = document.getElementById("rekap-date-end").value;
@@ -3680,14 +4085,19 @@
     };
 
     window.printRekapReport = () => {
-      document.getElementById("print-rekap-school").textContent = `LAPORAN KEHADIRAN SISWA — ${state.schoolSettings.nama_sekolah}`;
+      const s = state.schoolSettings;
+      document.getElementById("print-rekap-school").textContent = (s.nama_sekolah || "SIABSEN-QR SCHOOL").toUpperCase();
+      document.getElementById("print-rekap-address").textContent =
+        `${s.alamat || ""}${s.npsn ? " • NPSN: " + s.npsn : ""}${s.telepon ? " • Telp: " + s.telepon : ""}`;
       document.getElementById("print-rekap-subtitle").textContent =
-        `Periode: ${document.getElementById("rekap-date-start").value} s/d ${document.getElementById("rekap-date-end").value}`;
+        `LAPORAN KEHADIRAN SISWA • Periode: ${document.getElementById("rekap-date-start").value} s/d ${document.getElementById("rekap-date-end").value}`;
+      document.getElementById("print-rekap-kepsek").textContent = s.kepala_sekolah || "........................................";
+      document.getElementById("print-rekap-nip").textContent = "NIP. " + (s.nip_kepala || "....................................");
       window.print();
     };
 
     /* TINDAK LANJUT */
-    window.generateAlpaFollowUpsToday = async () => {
+    window.generateAlpaFollowUpsToday = () => {
       const recordedIds = new Set(state.todayAttendance.map((a) => a.siswa_id));
       const unscanned = state.students.filter((s) => s.status !== "nonaktif" && !recordedIds.has(s.id));
 
@@ -3696,30 +4106,32 @@
         return;
       }
 
-      if (!confirm(`Ditemukan ${unscanned.length} siswa belum absen pada ${state.selectedDate}. Buat entri tindak lanjut otomatis?`)) {
-        return;
-      }
+      showCustomConfirm(
+        "Deteksi Siswa Belum Absen",
+        `Ditemukan ${unscanned.length} siswa belum absen pada ${state.selectedDate}. Buat entri tindak lanjut otomatis?`,
+        async () => {
+          for (const s of unscanned) {
+            await addDoc(collection(db, "tindak_lanjut"), {
+              siswa_id: s.id,
+              nis: s.nis,
+              nama_siswa: s.nama,
+              kelas: s.kelas,
+              tanggal_kejadian: state.selectedDate,
+              kategori_masalah: "Alpa",
+              jenis_tindakan: "Notifikasi WA",
+              catatan: "Belum melakukan scan absensi masuk.",
+              wa_terkirim: false,
+              status_penanganan: "Menunggu",
+              ditangani_oleh: state.userProfile.nama,
+              created_at: serverTimestamp()
+            });
+          }
 
-      for (const s of unscanned) {
-        await addDoc(collection(db, "tindak_lanjut"), {
-          siswa_id: s.id,
-          nis: s.nis,
-          nama_siswa: s.nama,
-          kelas: s.kelas,
-          tanggal_kejadian: state.selectedDate,
-          kategori_masalah: "Alpa",
-          jenis_tindakan: "Notifikasi WA",
-          catatan: "Belum melakukan scan absensi masuk.",
-          wa_terkirim: false,
-          status_penanganan: "Menunggu",
-          ditangani_oleh: state.userProfile.nama,
-          created_at: serverTimestamp()
-        });
-      }
-
-      showToast(`${unscanned.length} antrean tindak lanjut berhasil dibuat.`);
-      await loadFollowUps();
-      refreshAllViews();
+          showToast(`${unscanned.length} antrean tindak lanjut berhasil dibuat.`);
+          await loadFollowUps();
+          refreshAllViews();
+        }
+      );
     };
 
     window.openFollowUpModal = (docId = "") => {
@@ -3859,7 +4271,7 @@
       lucide.createIcons();
     };
 
-    /* PENGATURAN SEKOLAH, WA & USERS */
+    /* PENGATURAN SEKOLAH, WA & PERSETUJUAN USERS */
     window.switchSettingsTab = (tabId, btnEl) => {
       document.querySelectorAll(".settings-tab").forEach((el) => el.classList.add("hidden"));
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -3919,29 +4331,47 @@
 
     function renderUsersTable() {
       const tbody = document.getElementById("users-tbody");
-      tbody.innerHTML = state.allUsers.map((u) => `
-        <tr>
-          <td class="font-semibold">${escapeHtml(u.nama)}</td>
-          <td>${escapeHtml(u.email)}</td>
-          <td>
-            <select id="u-role-${u.id}" class="form-control" style="height:32px;">
-              <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
-              <option value="piket" ${u.role === "piket" ? "selected" : ""}>Petugas Piket</option>
-              <option value="walikelas" ${u.role === "walikelas" ? "selected" : ""}>Wali Kelas / BK</option>
-            </select>
-          </td>
-          <td><input type="text" id="u-kelas-${u.id}" class="form-control" style="height:32px; width:110px;" value="${escapeHtml(u.kelas_binaan || "")}" placeholder="X-RPL-1" /></td>
-          <td>
-            <select id="u-aktif-${u.id}" class="form-control" style="height:32px;">
-              <option value="true" ${u.aktif !== false ? "selected" : ""}>Aktif</option>
-              <option value="false" ${u.aktif === false ? "selected" : ""}>Nonaktif</option>
-            </select>
-          </td>
-          <td class="text-right">
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveUserRole('${u.id}')">Simpan</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = state.allUsers.map((u) => {
+        const isMain = (u.email || "").toLowerCase() === MAIN_ADMIN_EMAIL;
+        const avatarHtml = u.photo_url
+          ? `<img src="${escapeHtml(u.photo_url)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;" />`
+          : `<div style="width:30px;height:30px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${escapeHtml((u.nama || "U").charAt(0).toUpperCase())}</div>`;
+
+        return `
+          <tr>
+            <td>
+              <div class="flex items-center gap-2">
+                ${avatarHtml}
+                <div>
+                  <div class="font-semibold">${escapeHtml(u.nama)}</div>
+                  ${isMain ? `<span class="badge badge-info" style="font-size:10px;">Admin Utama</span>` : ""}
+                </div>
+              </div>
+            </td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>
+              <select id="u-role-${u.id}" class="form-control" style="height:32px;" ${isMain ? "disabled" : ""}>
+                <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
+                <option value="piket" ${u.role === "piket" ? "selected" : ""}>Petugas Piket</option>
+                <option value="walikelas" ${u.role === "walikelas" ? "selected" : ""}>Wali Kelas / BK</option>
+              </select>
+            </td>
+            <td><input type="text" id="u-kelas-${u.id}" class="form-control" style="height:32px; width:110px;" value="${escapeHtml(u.kelas_binaan || "")}" placeholder="1A" /></td>
+            <td>
+              <select id="u-aktif-${u.id}" class="form-control" style="height:32px; font-weight:600; color:${u.aktif === true ? "#15803D" : "#B45309"};" ${isMain ? "disabled" : ""}>
+                <option value="true" ${u.aktif === true ? "selected" : ""}>Diizinkan (Aktif)</option>
+                <option value="false" ${u.aktif !== true ? "selected" : ""}>Menunggu / Nonaktif</option>
+              </select>
+            </td>
+            <td class="text-right">
+              ${isMain
+                ? `<span class="text-xs text-muted">Permanen</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="saveUserRole('${u.id}')">Simpan</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     window.saveUserRole = async (uid) => {
@@ -3950,7 +4380,8 @@
       const aktif = document.getElementById(`u-aktif-${uid}`).value === "true";
 
       await updateDoc(doc(db, "users", uid), { role, kelas_binaan, aktif });
-      showToast("Hak akses pengguna berhasil diperbarui.");
+      showToast(aktif ? "Izin akses pengguna disetujui!" : "Hak akses pengguna diperbarui.");
+      await loadUsersList();
     };
 
     /* =====================================================================
@@ -3982,6 +4413,8 @@
         await loadRekapRange();
       } else if (pageId === "cetak-kartu") {
         renderCardsSelection();
+      } else if (pageId === "pengaturan") {
+        await loadUsersList();
       }
       lucide.createIcons();
     };
@@ -4041,12 +4474,20 @@
             state.currentUser = user;
             state.userProfile = profile;
 
-            document.getElementById("topbar-user-name").textContent = profile.nama || user.email;
-            document.getElementById("topbar-user-role").textContent = profile.role;
-            document.getElementById("topbar-user-avatar").textContent = (profile.nama || user.email).charAt(0).toUpperCase();
+            const isMainAdmin = (user.email || "").toLowerCase() === MAIN_ADMIN_EMAIL;
+            if (!isMainAdmin && profile.aktif !== true) {
+              document.getElementById("auth-view").classList.add("hidden");
+              document.getElementById("app-shell").classList.add("hidden");
+              document.getElementById("pending-view").classList.remove("hidden");
+              document.getElementById("pending-user-email").textContent = user.email;
+              lucide.createIcons();
+              return;
+            }
 
+            renderUserAvatarUI();
             applyRolePermissions(profile.role);
             document.getElementById("auth-view").classList.add("hidden");
+            document.getElementById("pending-view").classList.add("hidden");
             document.getElementById("app-shell").classList.remove("hidden");
 
             await loadAllCoreData();
@@ -4058,10 +4499,11 @@
           state.currentUser = null;
           state.userProfile = null;
           document.getElementById("app-shell").classList.add("hidden");
+          document.getElementById("pending-view").classList.add("hidden");
           document.getElementById("auth-view").classList.remove("hidden");
           if (btn) {
             btn.disabled = false;
-            btn.innerHTML = `<i data-lucide="log-in" style="width:16px;"></i><span>Masuk ke Sistem</span>`;
+            document.getElementById("login-btn-label").textContent = state.isRegisterMode ? "Daftar Akun Email" : "Masuk ke Sistem";
             lucide.createIcons();
           }
         }
